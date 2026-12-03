@@ -4510,6 +4510,7 @@ if(!UNAME.u38){UNAME.u38="원과 직선의 위치 관계";UMID.u38="원과 직�
 const SUBI={};
 for(const u in TOCS)TOCS[u].forEach(([c,nm,K])=>{const id=u+c;SUBI[id]={u,K};UNAME[id]=nm;UMID[id]=UMID[u];
   U[id]=lv=>{const S=K[lv]||[];if(!S.length)throw new Error("nolv");for(let i=0;i<4000;i++){const x=U[u](lv);if(S.includes(x.kind))return x}throw new Error("sub")}});
+const SHOW_TOC=false; /* 목차 소단원 버튼 표시(2026-12-03 사용자 요청으로 끔: 단원 버튼만). 소단원 링크(u01a…)는 계속 열린다 */
 const hasLv=(id,lv)=>!SUBI[id]||SUBI[id].K[lv].length>0;
 let MISS=[];
 
@@ -4548,7 +4549,7 @@ function buildTree(){
     const chip=(id,nm,rd,note="")=>`<label class="uc${rd?"":" off"}"><input type="checkbox" data-lv="unit" value="${id}"${rd?"":" disabled"}><span>${esc(nm.replace(/^\d+\.\s*/,""))}${rd?note:" (준비 중)"}</span></label>`;
     const grp=(title,inner,r2)=>`<div class="grp"><div class="midh"><span>${esc(title)}</span><label class="all${r2?"":" off"}"><input type="checkbox" data-lv="mid"${r2?"":" disabled"}>전체</label></div><div class="ucs">${inner}</div></div>`;
     for(const [md,us] of Object.entries(mids)){
-      if(us.some(u=>TOCS[u[0]])){ /* 목차 소단원이 있는 단원: 중단원 제목 아래 단원마다 소단원 버튼 */
+      if(SHOW_TOC&&us.some(u=>TOCS[u[0]])){ /* 목차 소단원이 있는 단원: 중단원 제목 아래 단원마다 소단원 버튼 */
         ps+=`<p class="mdt">${esc(md)}</p>`;
         for(const [id,nm,rd] of us){const S=TOCS[id];
           if(!S){ps+=grp(nm.replace(/^\d+\.\s*/,""),chip(id,"전체 문제",rd),rd);continue}
