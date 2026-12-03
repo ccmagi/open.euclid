@@ -4573,6 +4573,79 @@ GM21.하.push(
  _nn(()=>{const want=R(0,1);const pool=want?_T25:_F25,other=want?_F25:_T25;const right=pick(pool);return mcFrom(`다음 중 ${want?"옳은":"옳지 않은"} 것은?`,right,sh(other),`${right} ${want?"이 설명만 옳다.":"이 설명이 옳지 않다."} 유한소수와 순환소수는 모두 분수로 나타낼 수 있어 유리수이고, 순환하지 않는 무한소수는 유리수가 아니다.`,{kind:"r21_concept"})})
 );
 
+
+/* ───── 상 단계 추가(사용자 자료: 중2유리수경시대회문제) ───── */
+const _neg25=s=>String(s).replace(/^-/,"−");
+const _fl25=q=>Math.floor(q[0]/q[1]);
+const _sfr25=q=>q[0]<0?"−"+_fr25([-q[0],q[1]]):_fr25(q);
+const _badN25=D=>{let b=D;while(b%2===0)b/=2;while(b%5===0)b/=5;return b};
+/* 같은 숫자 배열로 윗점 위치만 다른 수(문자열과 값) */
+const _altO25=o=>{const v=_val25(o),D=(o.N+o.P+o.P+o.P).slice(0,6),S=new Map();
+ for(let n=0;n<=3;n++)for(let p=0;p<=3;p++){if(n+p>5||n+p===0)continue;const c={I:o.I,N:D.slice(0,n),P:D.slice(n,n+p)};if(c.N.length<n||c.P.length<p)continue;const cv=_val25(c);if(!qeq(cv,v))S.set(_rs25(c),cv)}return[...S.entries()]};
+GM21.상.push(
+ /* 1보다 작은 분수 A/x: 소수 첫째 자리 숫자가 d인 유한소수 */
+ _nn(()=>{const A=R(3,40),d=R(1,9);const cand=[];for(let x=A+1;x<=A*12;x++)if(10*A>=d*x&&10*A<(d+1)*x)cand.push(x);const sol=cand.filter(x=>_fin25(A,x));if(sol.length!==1||cand.length<2)return null;
+  return num(`1보다 작은 분수 ${_jo25(`⟦${A}|x⟧`,"을를")} 소수로 나타내면 소수 첫째 자리의 숫자가 ${d}인 유한소수가 된다. 자연수 x의 값을 구하시오.`,[Qi(sol[0])],
+   `0.${d} ≤ ⟦${A}|x⟧ < ${d===9?"1":"0."+(d+1)}에서 x는 ${cand.join(", ")} 중 하나이다. 이 중 ⟦${A}|x⟧가 유한소수가 되려면 기약분수의 분모의 소인수가 2나 5뿐이어야 하므로 x = ${sol[0]}이다.`,{kind:"r21_firstdig"})}),
+ /* A/D는 유한소수, 기약분수로 1/B */
+ _nn(()=>{const D=pick([450,360,280,630,120,840,150,700,252,198,540,350]);const L=R(5,Math.floor(D/3)),H=L+R(6,15);const sol=[];for(let A=L+1;A<H;A++){const q=Q(A,D);if(q[0]===1&&_fin25(A,D))sol.push([A,q[1]])}if(sol.length!==1)return null;const [A,B]=sol[0];const pl=R(0,1);
+  return num(`분수 ⟦A|${D}⟧를 소수로 나타내면 유한소수이고, 이 분수를 기약분수로 나타내면 ⟦1|B⟧이다. ${L} < A < ${H}일 때, A ${pl?"+":"−"} B의 값을 구하시오. (단, A, B는 자연수)`,[Qi(pl?A+B:A-B)],
+   `${D} = ${_fac25(_pf25(D))}이므로 A는 ${_badN25(D)}의 배수이어야 하고, 기약분수의 분자가 1이 되려면 A는 ${D}의 약수이어야 한다. ${L} < A < ${H}에서 A = ${A}이고 ⟦${A}|${D}⟧ = ⟦1|${B}⟧이므로 A ${pl?"+":"−"} B = ${pl?A+B:A-B}이다.`,{kind:"r21_a450"})}),
+ /* 순환소수에 자연수를 곱하여 유한소수(자연수) */
+ _nn(()=>{const o=_rnd25(1,2);if(!o)return null;o.I=R(0,2);const v=_val25(o);const bad=_badN25(v[1]);if(bad===1)return null;const s=_rs25(o);const mode=R(0,2);const fv=`${s} = ${_fr25(v)} = ⟦${v[0]}|${_fac25(_pf25(v[1]))}⟧`;
+  if(mode===0){const k=Math.ceil(10/bad)*bad;if(k>99)return null;return num(`순환소수 ${s}에 어떤 자연수를 곱하면 유한소수가 된다고 한다. 곱할 수 있는 수 중 가장 작은 두 자리의 자연수를 구하시오.`,[Qi(k)],`${fv}이므로 곱하는 수는 ${bad}의 배수이어야 한다. 가장 작은 두 자리 수는 ${k}이다.`,{kind:"r21_mulfin"})}
+  if(mode===1){if(bad<3)return null;return num(`순환소수 ${s}에 자연수 a를 곱하면 유한소수가 된다. 가장 작은 자연수 a의 값을 구하시오.`,[Qi(bad)],`${fv}이므로 a는 ${bad}의 배수이고, 가장 작은 값은 ${bad}이다.`,{kind:"r21_mulfin"})}
+  if(v[1]>999)return null;return num(`순환소수 ${s}에 자연수 a를 곱하면 자연수가 된다. 가장 작은 자연수 a의 값을 구하시오.`,[Qi(v[1])],`${s} = ${_fr25(v)}이므로 a는 ${v[1]}의 배수이어야 하고, 가장 작은 값은 ${v[1]}이다.`,{kind:"r21_mulnat"})}),
+ /* 새 기호 a∗b */
+ _nn(()=>{const cmp=R(0,1);const pair=()=>{const t=R(0,2);const o=_rnd25(1,2);if(!o)return null;o.I=R(0,1);
+   if(t===0){const a9={I:o.I,N:o.N,P:"9"};const v=_val25(a9);const f=_dec25(v[0],v[1]);if(f.P)return null;if(R(0,1))return[_rs25(a9),v,_rs25(f),v];const w=Q(v[0]*10+pick([-1,1]),v[1]*10);const g=_dec25(w[0],w[1]);if(g.P||w[0]<=0)return null;return[_rs25(a9),v,_rs25(g),w]}
+   if(t===1){const v=_val25(o);const w=R(0,1)?v:Q(v[0],v[1]+pick([-1,1]));if(w[1]<=0)return null;return[_rs25(o),v,_fr25(w),w]}
+   const al=_altO25(o);if(!al.length)return null;const [bs,bv]=pick(al);return[_rs25(o),_val25(o),bs,bv]};
+  const p1=pair(),p2=pair();if(!p1||!p2)return null;const op=(x,y)=>cmp?(qeq(x,y)?0:qlt(y,x)?1:-1):(qeq(x,y)?1:0);const r1=op(p1[1],p1[3]),r2=op(p2[1],p2[3]),ans=op(Qi(r1),Qi(r2));
+  if(cmp&&r1===r2&&R(0,1))return null;
+  const def=cmp?"a > b이면 a∗b = 1, a = b이면 a∗b = 0, a < b이면 a∗b = −1":"a = b이면 a∗b = 1, a ≠ b이면 a∗b = 0";
+  return num(`두 수 a, b에 대하여 ${def}${cmp?"로":"으로"} 약속한다. a = ${p1[0]}, b = ${p1[2]}, c = ${p2[0]}, d = ${p2[2]}일 때, (a∗b)∗(c∗d)의 값을 구하시오.`,[Qi(ans)],
+   `a = ${_fr25(p1[1])}, b = ${_fr25(p1[3])}이므로 a∗b = ${_neg25(r1)}이고, c = ${_fr25(p2[1])}, d = ${_fr25(p2[3])}이므로 c∗d = ${_neg25(r2)}이다. 따라서 (a∗b)∗(c∗d) = (${_neg25(r1)})∗(${_neg25(r2)}) = ${_neg25(ans)}이다.`,{kind:"r21_star"})}),
+ /* A = 1 − 1/x, B = 1 − 1/A */
+ _nn(()=>{const o=_rnd25(1,2);if(!o)return null;o.I=0;const x=_val25(o);if(x[0]===0)return null;const s=_rs25(o);const A=Q(x[0]-x[1],x[0]);if(A[0]===0)return null;const B=Q(A[0]-A[1],A[0]);const head=`x = ${s}일 때, A = 1 − ⟦1|x⟧, B = 1 − ⟦1|A⟧`;const ex=`x = ${_fr25(x)}이므로 A = 1 − ⟦${x[1]}|${x[0]}⟧ = ${_sfr25(A)}, B = 1 − ⟦1|A⟧ = ${_sfr25(B)}`;
+  if(R(0,2)===0){const C=Q(B[1],B[0]);return num(`${head}, C = ⟦1|B⟧라 하자. C의 값을 기약분수로 나타내시오.`,[C],`${ex}, C = ${_sfr25(C)}이다. (식을 정리하면 B = ⟦1|1 − x⟧이므로 C = 1 − x이다.)`,{kind:"r21_nest"})}
+  return num(`${head}라 하자. B의 값을 기약분수로 나타내시오.`,[B],`${ex}이다. (식을 정리하면 B = ⟦1|1 − x⟧이다.)`,{kind:"r21_nest"})}),
+ /* 0.ȧ + 0.pḃ = I.qċ 와 조건 */
+ _nn(()=>{const p=R(1,8),q=R(0,8),I=R(0,1);const cs=[["b = ⟦a + c|2⟧",(a,b,c)=>2*b===a+c],["a = b + c",(a,b,c)=>a===b+c],["c = 2a",(a,b,c)=>c===2*a],["a + b + c는 3의 배수",(a,b,c)=>(a+b+c)%3===0],["a < b < c",(a,b,c)=>a<b&&b<c]];const [cn,cf]=pick(cs);
+  const sol=[];for(let a=1;a<=9;a++)for(let b=1;b<=9;b++)for(let c=1;c<=9;c++)if(11*a+10*p+b===99*I+10*q+c&&cf(a,b,c))sol.push([a,b,c]);if(sol.length!==1)return null;const [a,b,c]=sol[0];const K=99*I+10*q-10*p;
+  return num(`a, b, c는 10보다 작은 자연수이고 ${cn}이다. 0.${_dot25("a")} + 0.${_dot25(p+"b")} = ${I}.${_dot25(q+"c")}를 만족하는 a, b, c에 대하여 a + b + c의 값을 구하시오.`,[Qi(a+b+c)],
+   `⟦a|9⟧ + ⟦${p*10} + b|99⟧ = ${I?"1 + ":""}⟦${q*10} + c|99⟧의 양변에 99를 곱하여 정리하면 11a + b − c = ${_neg25(K)}이다. 조건 ${cn}과 함께 만족하는 것은 a = ${a}, b = ${b}, c = ${c}뿐이므로 a + b + c = ${a+b+c}이다.`,{kind:"r21_digeq"})}),
+ /* 분자와 분모의 합이 S이고 범위 안의 기약분수 */
+ _nn(()=>{const S=R(18,60);const bd=()=>pick([[Q(R(1,8),10),0],[Q(R(1,8),9),1],[Q(R(1,5),R(6,9)),2]]);const [l,lt]=bd(),[h,ht]=bd();if(!qlt(l,h))return null;
+  const sol=[];for(let y=1;y<S;y++){const x=S-y;if(gcdI(x,y)!==1)continue;const v=Q(y,x);if(qlt(l,v)&&qlt(v,h))sol.push([y,x])}if(sol.length!==1)return null;const [y,x]=sol[0];const shw=(q,t)=>t===2?_fr25(q):_rsQ25(q[0],q[1]);const ask=R(0,1);
+  return num(`분자와 분모의 합이 ${S}이고, ${shw(l,lt)}보다 크고 ${shw(h,ht)}보다 작은 기약분수가 있다. 이 분수의 ${ask?"분자와 분모의 곱을":"분모와 분자의 차를"} 구하시오.`,[Qi(ask?x*y:x-y)],
+   `분모를 x라 하면 분자는 ${S} − x이고 ${_fr25(l)} < ⟦${S} − x|x⟧ < ${_fr25(h)}을 만족하는 x를 찾는다. 이 중 기약분수가 되는 것은 ⟦${y}|${x}⟧뿐이므로 답은 ${ask?x*y:x-y}이다.`,{kind:"r21_sumfr"})}),
+ /* n/D가 정수가 아닌 유한소수가 되는 n의 개수 */
+ _nn(()=>{const D=pick([35,70,140,28,56,45,90,60,120,75,84,63]);const N=R(5,15)*10;let c=0;for(let n=1;n<=N;n++)if(_fin25(n,D)&&n%D!==0)c++;if(c<2)return null;const b=_badN25(D);
+  return num(`n은 1부터 ${N}까지의 자연수일 때, ⟦n|${D}⟧이 정수가 아닌 유한소수가 되는 n의 개수를 구하시오.`,[Qi(c)],`${D} = ${_fac25(_pf25(D))}이므로 유한소수가 되려면 n은 ${b}의 배수이어야 한다. 1부터 ${N}까지 ${b}의 배수는 ${Math.floor(N/b)}개이고, 이 중 정수가 되는 ${D}의 배수 ${Math.floor(N/D)}개를 빼면 ${c}개이다.`,{kind:"r21_cnt35"})}),
+ /* (0.ẋ)^k의 범위 */
+ _nn(()=>{const k=R(2,3);const fr=()=>{const d=pick([2,3,4,5,6,8,9,10,27,81]);return Q(R(1,d-1),d)};const lo=fr(),hi=fr();if(!qlt(lo,hi))return null;const den=9**k,E=k===2?"²":"³";
+  const ok=[];for(let x=1;x<=9;x++){const n=x**k;if(n*lo[1]>=lo[0]*den&&n*hi[1]<=hi[0]*den)ok.push(x)}if(ok.length<1||ok.length>6)return null;const mode=ok.length===1?0:R(1,2);const ans=mode===0?ok[0]:mode===1?ok.length:ok.reduce((s,v)=>s+v,0);
+  return num(`부등식 ${_fr25(lo)} ≤ (0.x${_D25})${E} ≤ ${_jo25(_fr25(hi),"을를")} 만족하는 한 자리의 자연수 x${mode===0?"의 값":mode===1?"의 개수":"의 값을 모두 더한 값"}을 구하시오.`,[Qi(ans)],
+   `0.x${_D25} = ⟦x|9⟧이므로 (0.x${_D25})${E} = ⟦x${E}|${den}⟧이다. ${_fr25(lo)} ≤ ⟦x${E}|${den}⟧ ≤ ${_fr25(hi)}을 만족하는 x는 ${ok.join(", ")}이므로 답은 ${ans}이다.`,{kind:"r21_powr"})}),
+ /* 가우스 기호 [x] */
+ _nn(()=>{const items=[];for(let i=0;i<3;i++){let o;if(R(0,2)===0)o={I:R(0,3),N:R(0,1)?""+R(0,8):"",P:"9"};else{o=_rnd25(1,2);if(!o)return null}const neg=R(0,2)===0;const v=_val25(o);items.push({s:(neg?"−":"")+_rs25(o),v:neg?Q(-v[0],v[1]):v})}
+  if(!items.some(z=>z.s.endsWith("9"+_D25)))return null;if(new Set(items.map(z=>z.s)).size<3)return null;const fl=items.map(z=>_fl25(z.v));const ans=fl.reduce((a,b)=>a+b,0);
+  return num(`[x]는 x보다 크지 않은 최대의 정수를 나타낸다. 예를 들어 [3.4] = 3, [−5.9] = −6이다. 이때 [${items[0].s}] + [${items[1].s}] + [${items[2].s}]의 값을 구하시오.`,[Qi(ans)],
+   `${items.map((z,i)=>`${z.s} = ${_sfr25(z.v)}이므로 [${z.s}] = ${_neg25(fl[i])}`).join(", ")}이다. 따라서 합은 ${_neg25(ans)}이다. (0.9${_D25} = 1처럼 9가 순환하는 수에 주의한다.)`,{kind:"r21_gauss"})}),
+ /* 자연수를 이어 쓴 소수 */
+ _nn(()=>{const n=R(150,2800);let s="";for(let k=1;s.length<n;k++)s+=k;const dg=+s[n-1];let r=n,w=1,cnt=9,start=1;while(r>w*cnt){r-=w*cnt;w++;cnt*=10;start*=10}const nm=start+Math.floor((r-1)/w),pos=(r-1)%w;
+  return num(`소수 0.123456789101112…는 소수점 아래에 자연수 1, 2, 3, …을 차례로 이어 쓴 것이다. 소수점 아래 ${n}번째 자리의 숫자를 구하시오.`,[Qi(dg)],
+   `한 자리 수 1~9가 숫자 9개, 두 자리 수 10~99가 숫자 180개를 차지한다. ${n}번째 숫자는 ${w}자리 수 ${nm}의 ${pos+1}번째 숫자이므로 ${dg}이다.`,{kind:"r21_concat"})}),
+ /* 숫자 카드로 만든 순환소수 */
+ _nn(()=>{const k=R(3,5);const ds=sh([1,2,3,4,5,6,7,8,9]).slice(0,k).sort((a,b)=>a-b);const L="abcde".slice(0,k);const perms=[];const go=(cur,rest)=>{if(!rest.length){perms.push(cur);return}rest.forEach((d,i)=>go(cur.concat(d),rest.filter((_,j)=>j!==i)))};go([],ds);
+  const last=ds[k-1];const head=`${ds.join(", ")}${/[13678]/.test(""+last)?"이":"가"} 하나씩 적힌 카드 ${k}장을 한 번씩 모두 사용하여 순환소수 0.${_dot25(L)}를 만들려고 한다.`;
+  if(R(0,1)){const m=R(1,12);let t=0;for(const p of perms)t+=p[(m-1)%k];
+   return num(`${head} 만들 수 있는 모든 순환소수의 소수점 아래 ${m}번째 자리의 숫자의 합을 구하시오.`,[Qi(t)],`순환마디가 ${k}자리이므로 ${m}번째 자리는 순환마디의 ${(m-1)%k+1}번째 숫자이다. 순환소수는 모두 ${perms.length}개이고 각 숫자가 그 자리에 ${perms.length/k}번씩 오므로 합은 ${perms.length/k} × (${ds.join(" + ")}) = ${t}이다.`,{kind:"r21_cards"})}
+  const thr=Q(R(2,8),pick([9,10,11]));let c=0;for(const p of perms){const v=_rv25(0,"",p.join(""));if(qlt(thr,v))c++}if(c<1||c>=perms.length)return null;const ts=_rsQ25(thr[0],thr[1]);
+  return num(`${head} 만들 수 있는 순환소수 중 ${ts}보다 큰 것의 개수를 구하시오.`,[Qi(c)],`${ts} = ${_fr25(thr)}이다. 순환소수는 모두 ${perms.length}개이고, 소수점 아래 숫자를 앞에서부터 비교하여 ${ts}보다 큰 것을 세면 ${c}개이다.`,{kind:"r21_cards2"})})
+);
+
 for(const G of[GC,GD,GE,GF,GH,GI,GJ,GK,GL,GM,GN,GO,GP,GQ,GR,GS,GT,GU,GW,GX,GY,GZ1,GZ2,GZ3,GZ4,G27,G28,G29,G30,G31,G32,G33,G34,G35,G36,G38])for(const l in G)G[l]=G[l].map(g=>()=>{for(let i=0;i<2000;i++){const x=g();if(x)return x}throw new Error("gen")});
 /* 소단원별 문제 생성 */
 const U={
