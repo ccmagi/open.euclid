@@ -5084,7 +5084,7 @@ GM26.중.push(
   else if(bad===1){const w=r+c;st[2]=`${coef} ${op} ${_z27(w)}`;st[4]=`x ${fin} ${_z27(w*m)}`;k=2;e=`${_z27(r)}${cU} = ${_z27(rhs)}이므로 ${_jo26(`${coef} ${op} ${_z27(rhs)}`,"이가")} 되어야 한다. 바른 해는 x ${fin} ${_z27(rhs*m)}이다.`}
   else{st[1]=`${coef}${cS}${cU} ${op} ${_z27(r)}`;st[2]=`${coef} ${op} ${_z27(r)}`;st[4]=`x ${fin} ${_z27(r*m)}`;k=1;e=`우변에도 같은 수를 ${c<0?"더해야":"빼야"} 한다. 바른 해는 x ${fin} ${_z27(rhs*m)}이다.`}
   const body=st.map((s,i)=>`${_LT27[i]} ${s}`).join("\n");
-  return Object.assign(mc(`다음은 일차부등식 ${_jo26(prob,"을를")} 푼 과정이다. 처음으로 잘못된 곳은?\n${body}`,_LT27[k],_LT27.filter((_,i)=>i!==k),e),{kind:"y26_steps",nock:1})}),
+  return{t:"mc",q:`다음은 일차부등식 ${_jo26(prob,"을를")} 푼 과정이다. 처음으로 잘못된 곳은?\n${body}`,opts:_LT27.slice(),ans:k,e,kind:"y26_steps",nock:1}}),
  /* 해가 주어질 때 상수 a */
  _nn(()=>{const t=R(0,2);const op=_ops27();
   if(t===0){const a=R(-5,5),b=R(-9,9);if(!a||!b)return null;const s=_solve27(Qi(a),Qi(b),op,Qi(0),Qi(0));if(s.k[1]!==1)return null;
