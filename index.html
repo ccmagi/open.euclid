@@ -125,6 +125,7 @@ li.ok .ans b{color:var(--ok)}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em;font-size:.95em}
 .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
 .fr>span:last-child{padding:0 .25em}
+.dt{position:relative;display:inline-block}.dt::after{content:"";position:absolute;left:50%;top:.08em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:currentColor}
 .share{display:flex;gap:16px;align-items:flex-start;padding:16px;margin:0 0 20px;background:var(--hero);border-radius:20px}
 .share[hidden]{display:none}
 .share svg{width:132px;height:132px;flex:none;background:#fff;border-radius:12px;padding:6px}
@@ -222,7 +223,7 @@ main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:
   <div class="chips" id="gtb" role="group" aria-label="학년과 학기">
     <button type="button" class="chip k0 on" data-g="중1-1" aria-pressed="true">중1-1</button>
     <button type="button" class="chip k1" data-g="중1-2" aria-pressed="false">중1-2</button>
-    <button type="button" class="chip k2" data-g="중2-1" aria-pressed="false">중2-1<small>준비 중</small></button>
+    <button type="button" class="chip k2" data-g="중2-1" aria-pressed="false">중2-1</button>
     <button type="button" class="chip k3" data-g="중2-2" aria-pressed="false">중2-2<small>준비 중</small></button>
     <button type="button" class="chip k4" data-g="중3-1" aria-pressed="false">중3-1<small>준비 중</small></button>
     <button type="button" class="chip k5" data-g="중3-2" aria-pressed="false">중3-2<small>준비 중</small></button>
@@ -4396,6 +4397,182 @@ G28.상.push(
   const t=R(1,6),L=t*(a.E+b.E);return num(`길이가 ${L} cm인 철사를 남김없이 모두 사용하여 한 모서리의 길이가 같은 ${a.n}와 ${b.n}의 뼈대를 하나씩 만들었다. 한 모서리의 길이는 몇 cm인지 구하시오. (단, 철사를 겹치거나 이은 부분은 생각하지 않는다)`,[Qi(t)],`모서리는 ${a.n} ${a.E}개, ${b.n} ${b.E}개로 모두 ${a.E+b.E}개이므로 한 모서리의 길이는 ${L} ÷ ${a.E+b.E} = ${t}(cm)이다.`,{kind:"edgesum",m,a:a.n,b:b.n,L})})
 );
 
+/* ───── add25: 중2-1 유리수와 순환소수 (견본: 사용자 자료의 학교 기출·경시 유형 바탕) ─────
+   순환소수 표기: 순환마디 첫 숫자와 끝 숫자 뒤에 U+0307(윗점)을 붙인다. 화면에서는 rich()가 점으로 그린다. */
+const _D25="̇";
+const _fin25=(n,d)=>{let q=Q(n,d)[1];while(q%2===0)q/=2;while(q%5===0)q/=5;return q===1};
+/* 양의 분수 → {I, N(순환 안 하는 부분), P(순환마디)} */
+const _dec25=(n,d)=>{const q=Q(n,d);const I=Math.floor(q[0]/q[1]);let r=q[0]%q[1];const dg=[],seen=new Map();
+ while(r&&!seen.has(r)){seen.set(r,dg.length);r*=10;dg.push(Math.floor(r/q[1]));r%=q[1]}
+ if(!r)return{I,N:dg.join(""),P:""};const s=seen.get(r);return{I,N:dg.slice(0,s).join(""),P:dg.slice(s).join("")}};
+const _dot25=P=>P.length===1?P+_D25:P[0]+_D25+P.slice(1,-1)+P.slice(-1)+_D25;
+const _rs25=o=>o.P?`${o.I}.${o.N}${_dot25(o.P)}`:(o.N?`${o.I}.${o.N}`:`${o.I}`);
+const _rsQ25=(n,d)=>_rs25(_dec25(n,d));
+const _rv25=(I,N,P)=>{const n=N.length,p=P.length;return Q((I*10**n+(+N||0))*(10**p-1)+(+P),10**n*(10**p-1))};
+const _fr25=q=>q[1]===1?""+q[0]:`⟦${q[0]}|${q[1]}⟧`;
+const _fac25=m=>Object.keys(m).map(Number).sort((a,b)=>a-b).filter(p=>m[p]>0).map(p=>p+(m[p]>1?sup(m[p]):"")).join("×");
+const _pf25=n=>{const m={};for(let p=2;p*p<=n;p++)while(n%p===0){m[p]=(m[p]||0)+1;n/=p}if(n>1)m[n]=(m[n]||0)+1;return m};
+/* 숫자·분수 뒤 조사: 마지막으로 읽는 숫자(분수는 분자)에 받침이 있으면 앞 글자, 없으면 뒤 글자 */
+const _jo25=(t,pr)=>{const o=String(t);let u=o.replace(/̇/g,"");const f=u.match(/⟦([^|⟧]+)\|[^⟧]+⟧$/);if(f)u=f[1];const c=u.slice(-1);return o+(/[0136789]/.test(c)?pr[0]:pr[1])};
+const _ro25=t=>{const c=String(t).replace(/̇/g,"").slice(-1);return t+(/[036]/.test(c)?"으로":"로")};
+const _LB25=["㉠","㉡","㉢","㉣","㉤"];
+const _xs25=k=>k===1?"x":k+"x";
+
+const GM21={하:[],중:[],상:[]};
+GM21.중.push(
+ /* 유한소수로 나타낼 수 있는 것을 모두 고른 것(㉠~㉤ 조합) */
+ _nn(()=>{const it=[];for(let i=0;i<5;i++){const m={};if(R(0,3))m[2]=R(0,3);if(R(0,2))m[5]=R(0,2);const bad=pick([1,3,3,7,9,11,21,13]);let d=(2**(m[2]||0))*(5**(m[5]||0));const bm=_pf25(bad);for(const p in bm)m[p]=(m[p]||0)+bm[p];d*=bad;if(d<6||d>600)return null;
+   let n=R(0,1)&&bad>1?bad*R(1,9):R(1,40);if(n%d===0)return null;const show=R(0,1)&&d<=200?`⟦${n}|${d}⟧`:`⟦${n}|${_fac25(m)}⟧`;it.push({show,f:_fin25(n,d),n,d})}
+  if(new Set(it.map(o=>o.n/o.d)).size<5)return null;const T=it.map((o,i)=>o.f?i:-1).filter(i=>i>=0);if(T.length<2||T.length>3)return null;
+  if(!it.some(o=>o.f&&Object.keys(_pf25(o.d)).some(p=>p!=="2"&&p!=="5")))return null;/* 약분하면 유한소수가 되는 함정이 하나는 있게 */
+  const lab=s=>s.map(i=>_LB25[i]).join(", ");const right=lab(T);const C=[];for(let mask=1;mask<32;mask++){const s=[0,1,2,3,4].filter(i=>mask>>i&1);if(s.length>=2&&s.length<=4)C.push(lab(s))}
+  const why=it.map((o,i)=>{const q=Q(o.n,o.d);return`${_LB25[i]} ${o.show} = ${_fr25(q)} → ${o.f?"분모의 소인수가 2나 5뿐이므로 유한소수":"분모에 2, 5 이외의 소인수가 있으므로 순환소수"}`}).join("\n");
+  return mcFrom(`다음 분수 중 유한소수로 나타낼 수 있는 것을 모두 고른 것은?\n${it.map((o,i)=>`${_LB25[i]} ${o.show}`).join("    ")}`,right,sh(C),`기약분수로 고친 뒤 분모의 소인수를 본다.\n${why}`,{kind:"r21_finsel"})}),
+ /* 조건을 만족하는 x의 개수 / 합 */
+ _nn(()=>{const k=R(1,3),f5=R(0,1),D=2**k*(f5?5:1),A=pick([3,7,9,21,33,11,6,14,15]);const Ds=f5?`2${k>1?sup(k):""}×5`:`2${k>1?sup(k):""}`;
+  if(R(0,1)){const lo=R(2,6)*5,hi=lo+R(15,30);const ok=[];for(let x=lo;x<=hi;x++)if(_fin25(A,D*x))ok.push(x);if(ok.length<3)return null;
+   return num(`분수 ${_jo25(`⟦${A}|${Ds}×x⟧`,"을를")} 소수로 나타내면 유한소수가 된다. ${lo} 이상 ${hi} 이하의 자연수 x의 개수를 구하시오.`,[Qi(ok.length)],`${A} = ${_fac25(_pf25(A))}이므로 약분한 뒤 분모의 소인수가 2나 5뿐이려면 x는 (2와 5만을 소인수로 갖는 수) × (${A}의 약수) 꼴이어야 한다. 조건에 맞는 x는 ${ok.join(", ")}로 ${ok.length}개이다.`,{kind:"r21_xcnt"})}
+  const hi=R(9,15);const ok=[];for(let x=1;x<hi;x++)if(!_fin25(A,D*x))ok.push(x);if(ok.length<2||ok.length>8)return null;const s=ok.reduce((a,b)=>a+b,0);
+  return num(`분수 ${_jo25(`⟦${A}|${Ds}×a⟧`,"을를")} 소수로 나타내면 순환소수가 된다고 한다. ${hi}보다 작은 자연수 a의 값들의 합을 구하시오.`,[Qi(s)],`a에 1부터 ${hi-1}까지 넣어 약분해 보면, 분모에 2, 5 이외의 소인수가 남는 a는 ${ok.join(", ")}이다. 합은 ${s}이다.`,{kind:"r21_xsum"})}),
+ /* 두 분수에 같은 자연수 N을 곱하여 모두 유한소수 */
+ _nn(()=>{const mk=()=>{const bad=pick([3,7,9,11,13,21,33]);const g=2**R(0,2)*5**R(0,1);let n=R(1,bad*g-1);if(gcdI(n,bad)!==1)return null;const c=pick([1,1,17,19,13]);return{n:n*c,d:bad*g*c,bad}};
+  const a=mk(),b=mk();if(!a||!b||a.bad===b.bad||a.d===b.d)return null;
+  const ok=N=>_fin25(a.n*N,a.d)&&_fin25(b.n*N,b.d);const big=R(0,2)===0;let ans=0;if(big){for(let N=99;N>=10;N--)if(ok(N)){ans=N;break}}else{for(let N=1;N<1000;N++)if(ok(N)){ans=N;break}}
+  if(ans<6)return null;const qa=Q(a.n,a.d),qb=Q(b.n,b.d);
+  return num(`두 분수 ⟦${a.n}|${a.d}⟧, ⟦${b.n}|${b.d}⟧에 어떤 자연수 N을 각각 곱하면 두 분수가 모두 유한소수로 나타내어진다고 한다. ${big?"두 자리의 자연수 중 가장 큰":"가장 작은 자연수"} N을 구하시오.`,[Qi(ans)],
+   `⟦${a.n}|${a.d}⟧ = ${_fr25(qa)} = ⟦${qa[0]}|${_fac25(_pf25(qa[1]))}⟧, ⟦${b.n}|${b.d}⟧ = ${_fr25(qb)} = ⟦${qb[0]}|${_fac25(_pf25(qb[1]))}⟧이다. N은 두 분모에서 2, 5를 뺀 부분의 공배수이어야 하므로 ${big?"두 자리 수 중 가장 큰 것은":"가장 작은 것은"} ${ans}이다.`,{kind:"r21_commonN"})}),
+ /* 순환소수를 분수로 고칠 때 필요한 식 / 그 식의 값 */
+ _nn(()=>{const n=R(0,2),p=R(1,3);if(n+p>4)return null;const I=R(0,5);const N=Array.from({length:n},()=>R(0,9)).join(""),P=Array.from({length:p},()=>R(0,9)).join("");
+  if(/^(\d)\1*$/.test(P)&&p>1)return null;if(n&&N.slice(-1)===P.slice(-1))return null;if(P==="0"||P==="9")return null;
+  const s=_rs25({I,N,P});const a=10**(n+p),b=10**n;const T=(u,v)=>`${_xs25(u)} − ${_xs25(v)}`;
+  if(R(0,1)){const C=[];for(const u of[10,100,1000,10000])for(const v of[1,10,100,1000])if(u>v)C.push(T(u,v));
+   return mcFrom(`순환소수 x = ${_jo25(s,"을를")} 분수로 나타낼 때, 가장 편리한 식은?`,T(a,b),sh(C),`x = ${I}.${N}${P}${P}…이다. 소수점 아래 순환하지 않는 숫자가 ${n}개, 순환마디가 ${p}자리이므로 ${_xs25(a)}와 ${_xs25(b)}의 소수점 아래 부분이 같아진다. 따라서 ${T(a,b)}를 쓴다.`,{kind:"r21_conveq"})}
+  const v=_rv25(I,N,P);const val=v[0]*(a-b)/v[1];
+  return num(`순환소수 ${_jo25(s,"을를")} x라 할 때, ${T(a,b)}의 값을 구하시오.`,[Qi(val)],`${_xs25(a)} = ${+(I+N+P)}.${P}${P}…, ${_xs25(b)} = ${+(I+N)}.${P}${P}…이므로 ${T(a,b)} = ${val}이다.`,{kind:"r21_convval"})}),
+ /* 순환소수를 분수로 나타낸 것 중 옳지 않은(옳은) 것 */
+ _nn(()=>{const mk=()=>{const n=R(0,1),p=R(1,2),I=R(0,3);const N=Array.from({length:n},()=>R(0,9)).join(""),P=Array.from({length:p},()=>R(0,9)).join("");if(p>1&&P[0]===P[1])return null;if(n&&N===P.slice(-1))return null;if(P==="0")return null;return{I,N,P,s:_rs25({I,N,P}),v:_rv25(I,N,P)}};
+  const whole=o=>String(+(o.I+o.N+o.P)),pre=o=>String(+(o.I+o.N)),den=o=>"9".repeat(o.P.length)+"0".repeat(o.N.length);
+  const form=(o,kind)=>{/* kind 0 = 기약분수, 1 = 공식 꼴 */if(kind===0)return _fr25(o.v);return +pre(o)===0?`⟦${whole(o)}|${den(o)}⟧`:`⟦${whole(o)}−${pre(o)}|${den(o)}⟧`};
+  const wrong=o=>{const t=R(0,3);let num_,den_;const w=+whole(o),pr=+pre(o),dn=+den(o);
+   if(t===0){if(!o.N)return null;num_=w-pr;den_=+("9".repeat(o.P.length+o.N.length))}/* 90을 99로 */
+   else if(t===1){if(!pr)return null;num_=w;den_=dn}/* 빼기를 잊음 */
+   else if(t===2){if(!o.N)return null;num_=w-pr;den_=+("9".repeat(o.P.length)+"0".repeat(o.N.length+1))}
+   else{if(o.I===0&&!o.N)return null;num_=w-o.I;den_=dn}/* 순환하지 않는 부분을 잘못 뺌 */
+   const q=Q(num_,den_);if(qeq(q,o.v))return null;return R(0,1)&&t!==3?`⟦${num_}|${den_}⟧`:_fr25(q)};
+  const L=[];for(let i=0;i<40&&L.length<5;i++){const o=mk();if(o&&!L.some(z=>z.s===o.s))L.push(o)}if(L.length<5)return null;
+  const askWrong=R(0,2)>0;const k=R(0,4);const items=L.map((o,i)=>{if((i===k)===askWrong){const w=wrong(o);return w&&{t:`${o.s} = ${w}`,ok:false,o}}return{t:`${o.s} = ${form(o,R(0,1))}`,ok:true,o}});if(items.some(z=>!z))return null;
+  const right=items[k].t;const others=items.filter((_,i)=>i!==k).map(z=>z.t);
+  return mcFrom(`다음 중 순환소수를 분수로 나타낸 것으로 ${askWrong?"옳지 않은":"옳은"} 것은?`,right,others,`${items.map(z=>`${z.o.s} = ${_fr25(z.o.v)}`).join(", ")}이다. 따라서 ${askWrong?"옳지 않은":"옳은"} 것은 ${right}이다.`,{kind:"r21_convmc"})}),
+ /* 두 분수 사이에 있는 분모가 D인 분수 중 유한소수인 것의 개수 */
+ _nn(()=>{const D=pick([30,35,42,56,60,66,70,84,90,110,120,140,150]);const fl=()=>{const d=pick([2,3,4,5,6,7,8,9,10,12]);return[R(1,d-1),d]};const a=fl(),b=fl();const qa=Q(...a),qb=Q(...b);
+  if(!qlt(qa,qb))return null;const ok=[];for(let k=1;k<D;k++){const q=Q(k,D);if(qlt(qa,q)&&qlt(q,qb)&&_fin25(k,D))ok.push(k)}if(ok.length<2||ok.length>9)return null;
+  const bad=_fac25(Object.fromEntries(Object.entries(_pf25(D)).filter(([p])=>p!=="2"&&p!=="5")));
+  return num(`${_jo25(`⟦${qa[0]}|${qa[1]}⟧`,"과와")} ⟦${qb[0]}|${qb[1]}⟧ 사이에 있는 분수 중에서 분모가 ${D}이고 유한소수로 나타낼 수 있는 분수의 개수를 구하시오.`,[Qi(ok.length)],
+   `구하는 분수를 ⟦k|${D}⟧라 하면 ${D} = ${_fac25(_pf25(D))}이므로 k는 ${bad}의 배수이어야 한다. ⟦${qa[0]}|${qa[1]}⟧ < ⟦k|${D}⟧ < ⟦${qb[0]}|${qb[1]}⟧에서 조건에 맞는 k는 ${ok.join(", ")}로 ${ok.length}개이다.`,{kind:"r21_between"})})
+);
+
+GM21.상.push(
+ /* 분자를 잘못 본 사람과 분모를 잘못 본 사람 */
+ _nn(()=>{const b=pick([6,11,12,15,18,22,27,30,33,36,37,44,45,55,66,74,90,99]);const a=R(1,3*b);if(gcdI(a,b)!==1||_fin25(a,b))return null;
+  const a2=R(1,3*b);if(a2===a||gcdI(a2,b)!==1)return null;const b2=pick([6,9,11,12,15,18,22,30,33,45,90,99].filter(x=>x!==b));if(gcdI(a,b2)!==1)return null;
+  const ok=(n,d)=>{const o=_dec25(n,d);return o.P.length<=3&&o.N.length<=2&&o.P.length>0};if(!ok(a,b)||!ok(a2,b)||!ok(a,b2))return null;
+  const [P1,P2]=sh(["민수","지아"]);const right=_rsQ25(a,b);const C=[_rsQ25(a2,b2),_rsQ25(b,a),_rsQ25(a2,b),_rsQ25(a,b2),_rsQ25(a+1,b),_rsQ25(b2,a2)].filter(s=>s.length<12);
+  return mcFrom(`어떤 기약분수를 소수로 나타내는데, ${P1}는 분자를 잘못 보아 ${_ro25(_rsQ25(a2,b))} 나타내었고, ${P2}는 분모를 잘못 보아 ${_ro25(_rsQ25(a,b2))} 나타내었다. 처음 기약분수를 순환소수로 바르게 나타낸 것은?`,right,C,
+   `${_rsQ25(a2,b)} = ⟦${a2}|${b}⟧이므로 ${P1}는 분모 ${b}를 바르게 보았다. ${_rsQ25(a,b2)} = ⟦${a}|${b2}⟧이므로 ${P2}는 분자 ${a}를 바르게 보았다. 처음 분수는 ⟦${a}|${b}⟧ = ${right}이다.`,{kind:"r21_wrongsee"})}),
+ /* 소수점 아래 n번째 자리 숫자 / 자리 숫자의 합 */
+ _nn(()=>{const q=pick([7,13,27,37,41,101,14,26,35,74,55]);const p=R(1,q-1);if(gcdI(p,q)!==1)return null;const o=_dec25(p,q);if(o.P.length<3)return null;
+  const dig=k=>{const s=o.N+o.P;return k<=o.N.length?+o.N[k-1]:+o.P[(k-o.N.length-1)%o.P.length]};const s=_rsQ25(p,q);
+  if(R(0,1)){const n=R(30,70);let t=0;for(let k=1;k<=n;k++)t+=dig(k);
+   return num(`분수 ${_jo25(`⟦${p}|${q}⟧`,"을를")} 소수로 나타낼 때, 소수점 아래 k번째 자리의 숫자를 xₖ라 하자. x₁ + x₂ + x₃ + … + x${String(n).split("").map(c=>"₀₁₂₃₄₅₆₇₈₉"[+c]).join("")}의 값을 구하시오.`,[Qi(t)],
+    `⟦${p}|${q}⟧ = ${s}${o.N?`이고 소수점 아래 ${o.N.length}자리 뒤부터`:"이고"} 순환마디 ${o.P}가 ${o.P.length}자리씩 반복된다. ${n}번째 자리까지 숫자를 묶음으로 세어 더하면 ${t}이다.`,{kind:"r21_digsum"})}
+  const n=R(20,99),m=R(100,300);const A=dig(n),B=dig(m);
+  return num(`분수 ${_jo25(`⟦${p}|${q}⟧`,"을를")} 소수로 나타낼 때, 소수점 아래 ${n}번째 자리의 숫자를 a, ${m}번째 자리의 숫자를 b라 하자. a + b의 값을 구하시오.`,[Qi(A+B)],
+   `⟦${p}|${q}⟧ = ${s}이다. 순환마디가 ${o.P.length}자리${o.N?`이고 앞의 ${o.N.length}자리는 순환하지 않으므로 ${o.N.length}을 빼고`:"이므로"} ${o.P.length}로 나눈 나머지를 보면 a = ${A}, b = ${B}이다. 따라서 a + b = ${A+B}이다.`,{kind:"r21_digat"})}),
+ /* 0.ab(순환) − 0.ba(순환) */
+ _nn(()=>{const conds=[["a, b는 모두 홀수이다",(a,b)=>a%2&&b%2],["a, b는 모두 짝수이다",(a,b)=>a%2===0&&b%2===0],["a는 b의 배수이다",(a,b)=>a%b===0],["b는 소수(素數)이다",(a,b)=>[2,3,5,7].includes(b)],["a + b는 3의 배수이다",(a,b)=>(a+b)%3===0]];
+  const [cn,cf]=pick(conds);const top=R(6,9);const d=R(1,6);const sol=[];for(let a=1;a<top;a++)for(let b=1;b<a;b++)if(a-b===d&&cf(a,b))sol.push([a,b]);if(sol.length!==1)return null;const [a,b]=sol[0];
+  const diff=_rsQ25(d,11),S=a+b;const sumS=_rsQ25(S,9);const C=[];for(let t=2;t<=17;t++)if(t!==S)C.push(_rsQ25(t,9));
+  return mcFrom(`0 < b < a < ${top}인 두 자연수 a, b에 대하여 ${cn}. 두 순환소수 0.${_dot25("ab")}, 0.${_dot25("ba")}의 차가 ${diff}일 때, 두 순환소수의 합을 순환소수로 나타낸 것은?`,sumS,sh(C),
+   `0.${_dot25(""+a+b)} − 0.${_dot25(""+b+a)} = ⟦10a + b|99⟧ − ⟦10b + a|99⟧ = ⟦9(a − b)|99⟧ = ⟦a − b|11⟧이고 ${diff} = ⟦${d}|11⟧이므로 a − b = ${d}이다. 조건에서 a = ${a}, b = ${b}이다. 합은 ⟦11(a + b)|99⟧ = ⟦${S}|9⟧ = ${sumS}이다.`,{kind:"r21_abswap"})}),
+ /* (0.0ḃ)² = 0.ȧ × 0.00ċ ⇒ b² = ac */
+ _nn(()=>{const aL=R(1,4),aH=aL+R(1,3),cL=R(3,6),cH=Math.min(9,cL+R(2,4));const sol=[];for(let a=aL;a<=aH;a++)for(let c=cL;c<=cH;c++)for(let b=a+1;b<c;b++)if(b*b===a*c)sol.push([a,b,c]);
+  if(sol.length<1||sol.length>2)return null;const one=sol.length===1;const ans=one?sol[0][1]:sol.reduce((t,s)=>t+s[0]+s[1]+s[2],0);
+  return num(`a, b, c는 자연수이고 ${aL} ≤ a ≤ ${aH}, ${cL} ≤ c ≤ ${cH}, a < b < c이다. 세 순환소수 0.${_dot25(""+"a")}, 0.0${_dot25("b")}, 0.00${_dot25("c")}에 대하여 (0.0${_dot25("b")})² = 0.${_dot25("a")} × 0.00${_dot25("c")}가 성립할 때, ${one?"b의 값":"가능한 a + b + c의 값을 모두 더한 값"}을 구하시오.`,[Qi(ans)],
+   `0.${_dot25("a")} = ⟦a|9⟧, 0.0${_dot25("b")} = ⟦b|90⟧, 0.00${_dot25("c")} = ⟦c|900⟧이므로 ⟦b²|8100⟧ = ⟦ac|8100⟧, 즉 b² = ac이다. 조건에 맞는 (a, b, c)는 ${sol.map(s=>`(${s.join(", ")})`).join(", ")}이므로 답은 ${ans}이다.`,{kind:"r21_sqac"})}),
+ /* 일차방정식의 해가 유한소수 */
+ _nn(()=>{const p=pick([12,14,15,21,24,33,35,45,28]);const qv=R(1,9),r=R(2,5);const L=R(1,4),H=L+R(4,8);const sol=[];for(let a=L+1;a<H;a++){const x=Q(qv+r*a,p);if(x[1]===1)return null;if(_fin25(qv+r*a,p))sol.push(a)}
+  if(!sol.length||sol.length>3)return null;const one=sol.length===1;const ans=one?sol[0]:sol.reduce((s,v)=>s+v,0);
+  return num(`x에 관한 일차방정식 ${p}x − ${qv} = ${r}a의 해를 소수로 나타내면 유한소수가 된다고 한다. a가 ${L}보다 크고 ${H}보다 작은 자연수일 때, ${one?"a의 값":"가능한 a의 값의 합"}을 구하시오.`,[Qi(ans)],
+   `x = ⟦${r}a + ${qv}|${p}⟧이고 ${p} = ${_fac25(_pf25(p))}이므로 ${r}a + ${qv}가 ${_fac25(Object.fromEntries(Object.entries(_pf25(p)).filter(([z])=>z!=="2"&&z!=="5")))}의 배수이어야 한다. ${L} < a < ${H}에서 a = ${sol.join(", ")}이므로 답은 ${ans}이다.`,{kind:"r21_eqfin"})}),
+ /* 세 자리 홀수 x: x/D는 유한소수, ×M 하면 제곱수 */
+ _nn(()=>{const D=pick([630,330,210,1050,390,462,770,150,90]);const M=R(2,60);const sol=[];for(let x=101;x<=999;x+=2){if(!_fin25(x,D))continue;const q=Q(x*M,D);if(q[1]!==1)continue;const s=Math.round(Math.sqrt(q[0]));if(s*s===q[0])sol.push(x)}
+  if(sol.length!==1)return null;const x=sol[0],v=x*M/D;const bad=_fac25(Object.fromEntries(Object.entries(_pf25(D)).filter(([z])=>z!=="2"&&z!=="5")));
+  return num(`세 자리의 홀수 x에 대하여 ⟦x|${D}⟧는 유한소수로 나타내어지고, 이 분수에 ${_jo25(M,"을를")} 곱하면 어떤 자연수의 제곱이 된다. x의 값을 구하시오.`,[Qi(x)],
+   `${D} = ${_fac25(_pf25(D))}이므로 x는 ${bad}의 배수이다. 이 중 ⟦x|${D}⟧ × ${M}이 자연수의 제곱이 되는 세 자리 홀수는 x = ${x}뿐이다(⟦${x}|${D}⟧ × ${M} = ${v} = ${Math.round(Math.sqrt(v))}²).`,{kind:"r21_sqodd"})})
+);
+
+/* ───── 하 단계 ───── */
+const _val25=o=>o.P?_rv25(o.I,o.N,o.P):Q(o.I*10**o.N.length+(+o.N||0),10**o.N.length);
+const _ex25=o=>{let t=`${o.I}.${o.N}`;while(t.length<9)t+=o.P;return t+"…"};/* 0.135135135… 처럼 펼친 꼴 */
+/* 같은 숫자 배열로 윗점 위치만 다른 후보들(값이 다른 것만) */
+const _alt25=o=>{const v=_val25(o),D=(o.N+o.P+o.P+o.P).slice(0,6),S=new Map();
+ for(let n=0;n<=3;n++)for(let p=0;p<=3;p++){if(n+p>5||n+p===0)continue;const c={I:o.I,N:D.slice(0,n),P:D.slice(n,n+p)};if(c.N.length<n||c.P.length<p)continue;const s=_rs25(c);if(!qeq(_val25(c),v))S.set(s,1)}return[...S.keys()]};
+/* 분수 하나 만들기: 분모를 소인수분해 꼴로 보여 줄 수도 있음 */
+const _fitem25=()=>{const m={};if(R(0,3))m[2]=R(0,3);if(R(0,2))m[5]=R(0,2);const bad=pick([1,1,3,3,7,9,11,21]);let d=(2**(m[2]||0))*(5**(m[5]||0));const bm=_pf25(bad);for(const p in bm)m[p]=(m[p]||0)+bm[p];d*=bad;if(d<4||d>600)return null;
+ const n=R(0,1)&&bad>1?bad*R(1,6):R(1,30);if(n%d===0)return null;return{show:R(0,1)&&d<=150?`⟦${n}|${d}⟧`:`⟦${n}|${_fac25(m)}⟧`,f:_fin25(n,d),n,d}};
+const _T25=["순환소수는 모두 유리수이다.","유한소수는 모두 유리수이다.","모든 순환소수는 분수로 나타낼 수 있다.","정수가 아닌 유리수는 유한소수나 순환소수로 나타낼 수 있다.","순환하지 않는 무한소수는 유리수가 아니다.","유한소수로 나타낼 수 없는 기약분수는 순환소수로 나타낼 수 있다.","무한소수 중에는 순환소수가 아닌 것도 있다.","기약분수의 분모의 소인수가 2나 5뿐이면 유한소수로 나타낼 수 있다.","0은 유리수이다.",`0.9${_D25} = 1이다.`];
+const _F25=["무한소수는 모두 유리수이다.","순환소수 중에는 유리수가 아닌 것도 있다.","정수가 아닌 유리수는 모두 유한소수로 나타낼 수 있다.","순환소수는 분수로 나타낼 수 없다.","유한소수 중에는 유리수가 아닌 것도 있다.","무한소수는 모두 순환소수이다.","모든 유리수는 유한소수로 나타낼 수 있다.","분모에 3이 있는 분수는 항상 순환소수가 된다.",`0.9${_D25}는 1보다 작다.`,"순환소수는 유한소수이다."];
+const _rnd25=(nMax,pMax)=>{const n=R(0,nMax),p=R(1,pMax),I=R(0,3);const N=Array.from({length:n},()=>R(0,9)).join(""),P=Array.from({length:p},()=>R(0,9)).join("");if(p>1&&/^(\d)\1+$/.test(P))return null;if(n&&N.slice(-1)===P.slice(-1))return null;if(/^[09]$/.test(P))return null;return{I,N,P}};
+GM21.하.push(
+ /* 유한소수로 나타낼 수 있는(없는) 것 하나 */
+ _nn(()=>{const want=R(0,2)>0;const L=[];for(let i=0;i<30&&L.length<5;i++){const o=_fitem25();if(o&&!L.some(z=>z.n*z.d===o.n*o.d&&z.show===o.show))L.push(o)}if(L.length<5)return null;const hit=L.filter(o=>o.f===want);if(hit.length!==1)return null;
+  return mcFrom(`다음 분수 중 유한소수로 나타낼 수 ${want?"있는":"없는"} 것은?`,hit[0].show,L.filter(o=>o!==hit[0]).map(o=>o.show),`기약분수로 고치면 ${L.map(o=>`${o.show} = ${_fr25(Q(o.n,o.d))}`).join(", ")}이다. 분모의 소인수가 2나 5뿐인 것만 유한소수이므로 답은 ${hit[0].show}이다.`,{kind:"r21_finpick"})}),
+ /* ⟦A|B×a⟧가 유한소수: a가 될 수 없는(있는) 것 */
+ _nn(()=>{const A=pick([3,6,7,9,14,21]),B=pick([2,4,5,8,10,20]);const can=R(0,1);const C=sh([3,6,7,9,11,12,13,14,15,16,21,24,25,28,30,35]).slice(0,5);const hit=C.filter(a=>_fin25(A,B*a)===!!can);if(hit.length!==1)return null;
+  return mcFrom(`분수 ${_jo25(`⟦${A}|${B}×a⟧`,"을를")} 소수로 나타내면 유한소수가 된다. 다음 중 a의 값이 될 수 ${can?"있는":"없는"} 것은?`,""+hit[0],C.filter(a=>a!==hit[0]).map(String),`a에 각 수를 넣어 약분하면 ${C.map(a=>`a = ${a}일 때 ${_fr25(Q(A,B*a))}`).join(", ")}이다. 분모에 2, 5 이외의 소인수가 ${can?"남지 않는":"남는"} 것은 a = ${hit[0]}이다.`,{kind:"r21_aval"})}),
+ /* 순환마디 */
+ _nn(()=>{const o=_rnd25(2,3);if(!o)return null;const ex=_ex25(o);const D=(o.N+o.P+o.P);const C=new Set();for(let i=0;i<D.length;i++)for(let j=i+1;j<=Math.min(D.length,i+4);j++)C.add(D.slice(i,j));C.delete(o.P);for(const c of[...C])if(c.length>o.P.length&&c===o.P.repeat(c.length/o.P.length))C.delete(c);
+  if(R(0,1))return mcFrom(`순환소수 ${ex}의 순환마디는?`,o.P,sh([...C]),`소수점 아래에서 ${o.N?`${o.N} 다음부터 `:""}${_jo25(o.P,"이가")} 한없이 되풀이되므로 순환마디는 ${o.P}이다.`,{kind:"r21_period"});
+  return mcFrom(`순환소수 ${ex}${/[0136789]/.test(ex.slice(-2,-1))?"을":"를"} 순환마디에 점을 찍어 간단히 나타낸 것은?`,_rs25(o),sh(_alt25(o)),`되풀이되는 부분(순환마디)은 ${o.P}이므로 그 첫 숫자와 끝 숫자 위에 점을 찍어 ${_rs25(o)}로 나타낸다.`,{kind:"r21_notation"})}),
+ /* 분수를 순환소수로 */
+ _nn(()=>{const d=pick([3,6,9,11,12,15,18,22,27,30,33,37,45,55,74,90,99]);const n=R(1,2*d);if(gcdI(n,d)!==1)return null;const o=_dec25(n,d);if(!o.P||o.P.length>3||o.N.length>2)return null;const s=_rs25(o);
+  return mcFrom(`분수 ${_jo25(`⟦${n}|${d}⟧`,"을를")} 순환소수로 나타낸 것은?`,s,sh(_alt25(o)),`${n} ÷ ${d} = ${_ex25(o)}이므로 순환마디는 ${o.P}이고 ⟦${n}|${d}⟧ = ${s}이다.`,{kind:"r21_frac2rep"})}),
+ /* 순환소수를 기약분수로 */
+ _nn(()=>{const o=_rnd25(1,2);if(!o)return null;const v=_val25(o);if(v[1]===1)return null;const s=_rs25(o);const whole=+(o.I+o.N+o.P),pre=+(o.I+o.N),den="9".repeat(o.P.length)+"0".repeat(o.N.length);
+  return num(`순환소수 ${_jo25(s,"을를")} 기약분수로 나타내시오.`,[v],`${s} = ⟦${pre?`${whole}−${pre}`:whole}|${den}⟧ = ⟦${whole-pre}|${den}⟧ = ${_fr25(v)}이다.`,{kind:"r21_tofrac"})}),
+ /* 대소 관계: 옳은 것 고르기 / 가장 큰(작은) 수 */
+ _nn(()=>{if(R(0,1)){const I=R(0,6),d=Array.from({length:3},()=>R(0,9)).join("");if(/^(\d)\1/.test(d)||d[1]===d[2])return null;
+   const forms=[{I,N:d,P:""},{I,N:d.slice(0,2),P:d[2]},{I,N:d[0],P:d.slice(1)},{I,N:"",P:d},{I,N:d.slice(0,1),P:d[1]},{I,N:"",P:d.slice(0,2)}];const L=sh(forms).slice(0,5);const vs=L.map(_val25);if(new Set(vs.map(key)).size<5)return null;
+   const big=R(0,1);let k=0;vs.forEach((v,i)=>{if(big?qlt(vs[k],v):qlt(v,vs[k]))k=i});const strs=L.map(_rs25);
+   return mcFrom(`다음 중 가장 ${big?"큰":"작은"} 수는?`,strs[k],strs.filter((_,i)=>i!==k),`각 수를 펼쳐 쓰면 ${L.map(o=>`${_rs25(o)} = ${o.P?_ex25(o):_rs25(o)}`).join(", ")}이다. 소수점 아래 자리를 앞에서부터 비교하면 가장 ${big?"큰":"작은"} 수는 ${strs[k]}이다.`,{kind:"r21_maxmin"})}
+  const mk=()=>{const t=R(0,4);const o=_rnd25(1,2);if(!o)return null;const a=o;let b;
+   if(t===0)b={I:o.I,N:o.N+o.P,P:""};/* 순환소수와 같은 숫자의 유한소수 */
+   else if(t===1){const a9={I:o.I,N:o.N,P:"9"};const v=_val25(a9);const f=_dec25(v[0],v[1]);if(f.P)return null;return R(0,1)||!o.N?[_rs25(a9),_rs25(f),v,v]:[_rs25(a9),_rs25({I:o.I,N:o.N,P:""}),v,_val25({I:o.I,N:o.N,P:""})]}/* 9가 순환 */
+   else if(t===2){if(o.P.length<2)return null;b={I:o.I,N:o.N+o.P[0],P:o.P.slice(1)}}/* 점 위치만 다름 */
+   else if(t===3){const v=_val25(o);const w=R(0,1)?v:Q(v[0]+pick([-1,1]),v[1]);if(w[0]<=0)return null;return[_rs25(o),_fr25(w),v,w]}/* 분수와 비교 */
+   else b={I:o.I,N:o.N,P:o.P.length>1?o.P[0]:o.P+R(0,9)};
+   if(!b||_rs25(a)===_rs25(b))return null;return R(0,1)?[_rs25(a),_rs25(b),_val25(a),_val25(b)]:[_rs25(b),_rs25(a),_val25(b),_val25(a)]};
+  const S=[];for(let i=0;i<60&&S.length<12;i++){const p=mk();if(!p)continue;const [sa,sb,va,vb]=p;const rel=qeq(va,vb)?"=":qlt(va,vb)?"<":">";const show=pick(["<",">","="]);S.push({t:`${sa} ${show} ${sb}`,ok:show===rel,why:`${sa} ${rel} ${sb}`})}
+  const T=S.filter(z=>z.ok),F=S.filter(z=>!z.ok);if(!T.length||F.length<4)return null;const right=T[0];const W=sh(F).slice(0,4);if(new Set([right.t,...W.map(z=>z.t)]).size<5)return null;
+  return mcFrom(`다음 중 대소 관계가 옳은 것은?`,right.t,W.map(z=>z.t),`바르게 고치면 ${[right,...W].map(z=>z.why).join(", ")}이다.`,{kind:"r21_cmp"})}),
+ /* ⟦p|q⟧ < 0.ẋ < ⟦r|s⟧ */
+ _nn(()=>{const f=()=>{const d=pick([2,3,4,5,6,8,9,10,12,18]);return Q(R(1,d-1),d)};const a=f(),b=f();if(!qlt(a,b))return null;const le1=R(0,1),le2=R(0,1);
+  const ok=[];for(let x=1;x<=9;x++){const v=Q(x,9);const c1=le1?!qlt(v,a):qlt(a,v),c2=le2?!qlt(b,v):qlt(v,b);if(c1&&c2)ok.push(x)}if(ok.length<1||ok.length>5)return null;
+  const mode=ok.length===1?0:R(1,2);const ans=mode===0?ok[0]:mode===1?ok.length:ok.reduce((s,v)=>s+v,0);
+  return num(`${_fr25(a)} ${le1?"≤":"<"} 0.x${_D25} ${le2?"≤":"<"} ${_jo25(_fr25(b),"을를")} 만족하는 한 자리의 자연수 x${mode===0?"의 값":mode===1?"의 개수":"의 값을 모두 더한 값"}을 구하시오.`,[Qi(ans)],
+   `0.x${_D25} = ⟦x|9⟧이므로 ⟦x|9⟧가 ${_fr25(a)}${le1?" 이상":"보다 크고"} ${_fr25(b)}${le2?" 이하":"보다 작은"} x를 찾으면 x = ${ok.join(", ")}이다.`,{kind:"r21_ineq"})}),
+ /* 0.ȧbċ = abc × □ */
+ _nn(()=>{const p=R(2,3);const P=Array.from({length:p},()=>R(0,9)).join("");if(P[0]==="0"||/^(\d)\1+$/.test(P))return null;const s=`0.${_dot25(P)}`,u=`0.${_dot25("0".repeat(p-1)+"1")}`;
+  if(R(0,1)){const C=["0.1"+_D25,"0.01","0.001","0.0"+_D25+"1"+_D25,"0.0"+_D25+"01"+_D25,"0.00"+_D25+"1"+_D25,"0.1"+_D25+"1"+_D25,"0.00"+_D25+"01"+_D25].filter(c=>c!==u);
+   return mcFrom(`${s} = ${+P} × □일 때, □ 안에 알맞은 수는?`,u,sh(C),`${s} = ⟦${P}|${"9".repeat(p)}⟧ = ${+P} × ⟦1|${"9".repeat(p)}⟧이고 ⟦1|${"9".repeat(p)}⟧ = ${u}이다.`,{kind:"r21_unit"})}
+  return num(`${s} = a × ${u}일 때, 자연수 a의 값을 구하시오.`,[Qi(+P)],`${s} = ⟦${P}|${"9".repeat(p)}⟧, ${u} = ⟦1|${"9".repeat(p)}⟧이므로 a = ${+P}이다.`,{kind:"r21_unitn"})}),
+ /* 소수점 아래 n번째 자리 숫자 */
+ _nn(()=>{const q=pick([7,11,13,27,37,41,33,21]);const p=R(1,q-1);if(gcdI(p,q)!==1)return null;const o=_dec25(p,q);if(o.N||o.P.length<2)return null;const n=pick([R(20,99),R(100,999),R(1000,3000)]);const dg=+o.P[(n-1)%o.P.length];
+  return num(`분수 ${_jo25(`⟦${p}|${q}⟧`,"을를")} 소수로 나타낼 때, 소수점 아래 ${n}번째 자리의 숫자를 구하시오.`,[Qi(dg)],`⟦${p}|${q}⟧ = ${_rs25(o)}이고 순환마디 ${o.P}는 ${o.P.length}자리이다. ${n} = ${o.P.length} × ${Math.floor((n-1)/o.P.length)} + ${(n-1)%o.P.length+1}이므로 순환마디의 ${(n-1)%o.P.length+1}번째 숫자인 ${dg}이다.`,{kind:"r21_nth"})}),
+ /* 유리수와 소수 설명 */
+ _nn(()=>{const want=R(0,1);const pool=want?_T25:_F25,other=want?_F25:_T25;const right=pick(pool);return mcFrom(`다음 중 ${want?"옳은":"옳지 않은"} 것은?`,right,sh(other),`${right} ${want?"이 설명만 옳다.":"이 설명이 옳지 않다."} 유한소수와 순환소수는 모두 분수로 나타낼 수 있어 유리수이고, 순환하지 않는 무한소수는 유리수가 아니다.`,{kind:"r21_concept"})})
+);
+
 for(const G of[GC,GD,GE,GF,GH,GI,GJ,GK,GL,GM,GN,GO,GP,GQ,GR,GS,GT,GU,GW,GX,GY,GZ1,GZ2,GZ3,GZ4,G27,G28,G29,G30,G31,G32,G33,G34,G35,G36,G38])for(const l in G)G[l]=G[l].map(g=>()=>{for(let i=0;i<2000;i++){const x=g();if(x)return x}throw new Error("gen")});
 /* 소단원별 문제 생성 */
 const U={
@@ -4438,6 +4615,8 @@ const U={
   u38:lv=>pick(G38[lv])()
 };
 
+/* 중2 이상 단원(add25~): 생성기 묶음이 빌드에 들어 있을 때만 연결 */
+if(typeof GM21!=="undefined")U.m201=lv=>pick(GM21[lv])();
 /* ───── 답안 형식 통일: 객관식(mc/ox/box) 또는 숫자 한 개만 ───── */
 const normQ=x=>{
   const fin=(o,x)=>{if(x.fig)o.fig=x.fig;o.kind=x.kind;o.conv=1;return o};
@@ -4493,7 +4672,7 @@ const TOCS={"u01":[["a","소수와 합성수",{"하":["GA하0","GA하1","GA하2"
 /* 중2·중3: 2022 개정 목차(https://math-cafe.tistory.com/9). 문제는 아직 없어 모두 준비 중(ready 0). id는 m2xx·m3xx */
 const TREE={"중2-1":{
  "Ⅰ 수와 계산":{
-  "[1] 유리수와 순환소수":[["m201","01. 유리수와 순환소수",0]],
+  "[1] 유리수와 순환소수":[["m201","01. 유리수와 순환소수",1]],
   "[2] 식의 계산":[["m202","01. 지수법칙",0],["m203","02. 단항식의 계산",0],["m204","03. 다항식의 계산",0]]},
  "Ⅱ 부등식과 연립방정식":{
   "[1] 일차부등식":[["m205","01. 부등식의 해와 그 성질",0],["m206","02. 일차부등식의 풀이",0],["m207","03. 일차부등식의 활용",0]],
@@ -4573,7 +4752,7 @@ const TREE={"중2-1":{
  "Ⅲ 좌표평면과 그래프":{
   "[1] 좌표와 그래프":[["u11","01. 순서쌍과 좌표",1],["u12","02. 그래프와 그 해석",1]],
   "[2] 정비례와 반비례":[["u13","01. 정비례",1],["u14","02. 반비례",1]]}}};
-const UNAME={},UMID={};Object.values(TREE).forEach(g=>Object.values(g).forEach(m=>Object.entries(m).forEach(([md,us])=>us.forEach(u=>{UNAME[u[0]]=u[1];UMID[u[0]]=md}))));
+const UNAME={},UMID={},UGR={};Object.entries(TREE).forEach(([gk,g])=>Object.values(g).forEach(m=>Object.entries(m).forEach(([md,us])=>us.forEach(u=>{UNAME[u[0]]=u[1];UMID[u[0]]=md;UGR[u[0]]=gk}))));
 if(!UNAME.u38){UNAME.u38="원과 직선의 위치 관계";UMID.u38="원과 직선"} /* 목차에서 뺐지만 예전 링크는 열린다 */
 /* 목차 소단원(TOCS: tools/mksubs.js가 만든 표). 소단원 id = 단원 id + 글자(u01a…). 그 소단원 유형이 나올 때까지 단원 생성기를 돌린다 */
 const SUBI={};
@@ -4591,7 +4770,7 @@ function make(cn,ids){const out=[];MISS=[];cn.forEach((n,i)=>{if(n>0)out.push(..
 
 const $=id=>document.getElementById(id);
 let cur=[],cfg=null,stu=false;
-const rich=s=>esc(s).replace(/⟦([^|⟧]+)\|([^⟧]+)⟧/g,(m,n,d)=>d.trim()==="1"?n:`<span class="fr"><span>${n}</span><span>${d}</span></span>`);
+const rich=s=>esc(s).replace(/⟦([^|⟧]+)\|([^⟧]+)⟧/g,(m,n,d)=>d.trim()==="1"?n:`<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/([0-9a-z])̇/g,`<span class="dt">$1</span>`); /* 순환소수 윗점(U+0307) */
 function parseQ(s){
   s=String(s).trim().replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/^\((.*)\)$/,"$1");
   const m=s.match(/^([+-]?)(\d+)(?:\.(\d+))?(?:\/(\d+))?$/);if(!m)return null;
@@ -4652,7 +4831,7 @@ function build(c){
   seedRng(c.s);cfg=c;
   $("ttl").textContent=[...new Set(c.ids.map(i=>UMID[i]))].join(" · ");
   cur=make(c.cn,c.ids);
-  $("subt").textContent=`${SEM2.has(c.ids[0].slice(0,3))?"중1-2":"중1-1"} · ${c.ids.map(i=>UNAME[i]).join(", ")} · ${c.cn.map((n,i)=>n&&!MISS.includes(LVK[i])?LVK[i]+" "+n:"").filter(Boolean).join(" · ")} · 총 ${cur.length}문제`;
+  $("subt").textContent=`${UGR[c.ids[0].slice(0,4)]||UGR[c.ids[0].slice(0,3)]||(SEM2.has(c.ids[0].slice(0,3))?"중1-2":"중1-1")} · ${c.ids.map(i=>UNAME[i]).join(", ")} · ${c.cn.map((n,i)=>n&&!MISS.includes(LVK[i])?LVK[i]+" "+n:"").filter(Boolean).join(" · ")} · 총 ${cur.length}문제`;
   render();
   if(MISS.length)$("res").textContent=`고른 소단원에는 ${MISS.join(", ")} 문제가 아직 없어서 빠졌어요.`}
 const encCfg=c=>`s=${c.s.toString(36)}&c=${c.cn.join(".")}&u=${c.ids.join(".")}&v=${GV}`;
