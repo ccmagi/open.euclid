@@ -4941,6 +4941,255 @@ GM24.상.push(
   return alg(`네 식 A, B, C, D에 대하여 ⟨A, B, C, D⟩ = AD − BC로 약속할 때, ⟨${_pp26(A)}, ${_ms26(B)}, ${Cs}, ${_ms26(D)}⟩를 간단히 하시오.`,res,`AD − BC = (${_pp26(A)}) × ${_mf26(D)} − ${_mf26(B)} × ${k>1?`${k}(${_pp26(C)})`:`(${_pp26(C)})`} = ${_pp26(res)}`,{kind:"x24_det",fr:true,ck:{eq:`(${_pp26(A)}) × ${_mf26(D)} − ${_mf26(B)} × ${k>1?Cs:`(${Cs})`} = □`}})})
 );
 
+/* ───── add27: 중2-1 일차부등식 (m205 부등식의 해와 그 성질 · m206 일차부등식의 풀이 · m207 일차부등식의 활용) ─────
+   사용자 자료(단원별 기출 1-5-*, 부등식 경시대회 문제)의 유형을 바탕으로 숫자를 새로 만든다. 연립부등식은 현 교육과정 밖이라 뺐다.
+   검산용 o.ck → tools/r27.js */
+const _LT27=["(가)","(나)","(다)","(라)","(마)"];
+const _FL27={"<":">",">":"<","≤":"≥","≥":"≤"};
+const _ST27={"<":"≤","≤":"<",">":"≥","≥":">"};
+const _n27=q=>{q=Array.isArray(q)?q:Qi(q);return _fq26(q)};
+const _z27=n=>_n27(Qi(n));
+const _lin27=(a,b,v="x")=>{let p={};if(a[0])p[v+1]=a;if(b[0])p[""]=b;return _pp26(p)};
+const _cmp27=(op,l,r)=>op==="<"?l<r:op===">"?l>r:op==="≤"?l<=r:l>=r;
+/* ax + b (op) cx + d 풀기 → {op,k} 또는 {all}/{none} */
+const _solve27=(a,b,op,c,d)=>{const A=qsub(a,c),Bv=qsub(d,b);if(A[0]===0){const ok=_cmp27(op,0,qv(Bv));return ok?{all:1}:{none:1}}const k=qdiv(Bv,A);return{op:A[0]>0?op:_FL27[op],k}};
+const _ss27=s=>s.all?"모든 수":s.none?"해가 없다":`x ${s.op} ${_n27(s.k)}`;
+const _ops27=()=>pick(["<",">","≤","≥"]);
+/* 계수 표시: 1 → "", −1 → "−" */
+const _cf27=n=>n===1?"":n===-1?MN:_z27(n);
+/* 해 x op k 의 오답들 */
+const _sw27=s=>{if(s.all||s.none)return["x > 0","x < 0","x ≥ 1","x ≤ 1","모든 수","해가 없다"];const L=[{op:_FL27[s.op],k:s.k},{op:_ST27[s.op],k:s.k},{op:s.op,k:qmul(s.k,Qi(-1))},{op:_FL27[s.op],k:qmul(s.k,Qi(-1))},{op:s.op,k:qadd(s.k,Qi(1))},{op:s.op,k:qsub(s.k,Qi(1))}];return sh(L.map(_ss27))};
+
+const GM25={하:[],중:[],상:[]},GM26={하:[],중:[],상:[]},GM27={하:[],중:[],상:[]};
+
+/* ═════ m205 부등식의 해와 그 성질 ═════ */
+/* 식 p·v + q (p ≠ 0, p는 정수 또는 ±1/n) */
+const _pe27=(p,q,v)=>{const head=p[1]===1?_cf27(p[0])+v:(p[0]<0?MN:"")+(Math.abs(p[0])===1?`⟦${v}|${p[1]}⟧`:`⟦${Math.abs(p[0])}${v}|${p[1]}⟧`);return head+(q?(q<0?` − ${-q}`:` + ${q}`):"")};
+const _tp27=()=>{const p=pick([Qi(2),Qi(3),Qi(-2),Qi(-3),Qi(-1),Q(1,2),Q(-1,3),Q(1,4),Q(-1,2),Qi(5)]);return{p,q:R(-6,6)}};
+GM25.하.push(
+ /* 집합의 원소 중 해의 개수 / 해 */
+ _nn(()=>{const lo=R(-4,-1),hi=lo+R(4,6);const D=rng(lo,hi);const a=R(-4,4),b=R(-6,6),c=R(-3,3),d=R(-6,6);if(a===c||!a&&!b||!c&&!d)return null;const op=_ops27();const sol=D.filter(x=>_cmp27(op,a*x+b,c*x+d));if(!sol.length||sol.length===D.length)return null;
+  const L=`${_lin27(Qi(a),Qi(b))} ${op} ${_lin27(Qi(c),Qi(d))}`;const ds=D.map(_z27);const dom=`{${ds.join(", ")}}`;const ss=sol.map(_z27);
+  if(R(0,1))return num(`x의 값이 ${dom}일 때, 부등식 ${L}의 해의 개수를 구하시오.`,[Qi(sol.length)],`x에 ${_jo26(ds.join(", "),"을를")} 차례로 대입하면 참이 되는 것은 ${_ro26(ss.join(", "))} ${sol.length}개이다.`,{kind:"y25_set",ck:{cnt:{ineq:L,D,ans:sol.length}}});
+  const right=ss.join(", ");const W=[];for(let t=0;t<40&&W.length<6;t++){const sub=D.filter(()=>R(0,1));if(sub.length&&sub.join()!==sol.join())W.push(sub.map(_z27).join(", "))}
+  return mcFrom(`x의 값이 ${dom}일 때, 부등식 ${L}의 해를 모두 구한 것은?`,right,W,`x에 ${_jo26(ds.join(", "),"을를")} 차례로 대입하면 참이 되는 것은 ${right}이다.`,{kind:"y25_set",ck:{set:{ineq:L,D}}})}),
+ /* 문장을 부등식으로 */
+ _nn(()=>{const t=R(0,4);let q,r,W;
+  if(t===0){const m=R(2,7),s=R(1,9),n=R(2,6);if(m===n)return null;q=`어떤 수 x의 ${m}배에서 ${_jo26(String(s),"을를")} 뺀 수는 x의 ${n}배보다 작다.`;r=`${m}x − ${s} < ${n}x`;W=[`${m}x − ${s} > ${n}x`,`${m}x − ${s} ≤ ${n}x`,`${m}(x − ${s}) < ${n}x`,`${s} − ${m}x < ${n}x`,`${m}x + ${s} < ${n}x`]}
+  else if(t===1){const n=R(3,8),m=R(2,5)*1000,T=R(10,20)*1000;q=`한 개에 x원인 참외 ${n}개와 ${m}원인 수박 한 개를 합한 값이 ${T}원 이하이다.`;r=`${n}x + ${m} ≤ ${T}`;W=[`${n}x + ${m} < ${T}`,`${n}x + ${m} ≥ ${T}`,`${n}(x + ${m}) ≤ ${T}`,`x + ${m} ≤ ${T}`,`${n}x − ${m} ≤ ${T}`]}
+  else if(t===2){const v=R(3,8),h=R(2,5);q=`x km의 거리를 시속 ${v} km로 걸을 때 걸리는 시간은 ${h}시간 이상이다.`;r=`⟦x|${v}⟧ ≥ ${h}`;W=[`${v}x ≥ ${h}`,`⟦x|${v}⟧ > ${h}`,`⟦x|${v}⟧ ≤ ${h}`,`⟦${v}|x⟧ ≥ ${h}`,`${v}x ≤ ${h}`]}
+  else if(t===3){const m=R(2,5),s=R(2,9),k=R(2,9);q=`어떤 수 x의 ${m}배에 ${_jo26(String(s),"을를")} 더한 수는 ${k*5}보다 크지 않다.`;r=`${m}x + ${s} ≤ ${k*5}`;W=[`${m}x + ${s} < ${k*5}`,`${m}x + ${s} > ${k*5}`,`${m}x + ${s} ≥ ${k*5}`,`${m}(x + ${s}) ≤ ${k*5}`,`x + ${m*s} ≤ ${k*5}`]}
+  else{const p=R(1,9)*100,T=R(5,15)*1000;q=`${T}원을 내고 한 자루에 ${p}원인 연필 x자루를 샀더니 거스름돈이 1000원 미만이었다.`;r=`${T} − ${p}x < 1000`;W=[`${T} − ${p}x ≤ 1000`,`${T} − ${p}x > 1000`,`${p}x − ${T} < 1000`,`${T} − x < 1000`,`${T} + ${p}x < 1000`]}
+  return mcFrom(`다음 문장을 부등식으로 바르게 나타낸 것은?\n${q}`,r,sh(W),`'작다'와 '미만'은 <, '크다'와 '초과'는 >, '이하'와 '크지 않다'는 ≤, '이상'과 '작지 않다'는 ≥로 나타낸다. 따라서 ${r}이다.`,{kind:"y25_word",nock:1})}),
+ /* a < b 일 때 옳은 것 / 옳지 않은 것 */
+ _nn(()=>{const rel=pick(["<",">"]);const want=R(0,2)===0;const it=[];const used=new Set();
+  while(it.length<5){const {p,q}=_tp27();const key=p.join();if(used.has(key))continue;used.add(key);const tr=p[0]>0?rel:_FL27[rel];it.push({tr,s:o=>`${_pe27(p,q,"a")} ${o} ${_pe27(p,q,"b")}`})}
+  const k=R(0,4);const L=it.map((z,i)=>{const ok=(i===k)===want;return z.s(ok?z.tr:_FL27[z.tr])});
+  return mcFrom(`a ${rel} b일 때, 다음 중 ${want?"옳은":"옳지 않은"} 것은?`,L[k],L.filter((_,i)=>i!==k),`양변에 같은 수를 더하거나 빼도, 양수를 곱하거나 양수로 나누어도 부등호의 방향은 그대로이다. 음수를 곱하거나 음수로 나누면 부등호의 방향이 바뀐다. 따라서 ${want?"옳은":"옳지 않은"} 것은 ${L[k]}이다.`,{kind:"y25_prop",ck:{tf:{pre:`a ${rel} b`,want}}})}),
+ /* ( ) 안에 알맞은 부등호를 차례로 */
+ _nn(()=>{const rel=pick(["<",">"]);const T=[];const used=new Set();while(T.length<3){const z=_tp27();if(used.has(z.p.join()))continue;used.add(z.p.join());T.push(z)}if(T.every(z=>z.p[0]>0)||T.every(z=>z.p[0]<0))return null;const rs=T.map(z=>z.p[0]>0?rel:_FL27[rel]);
+  const right=rs.join(", ");const W=[];for(const a of["<",">"])for(const b of["<",">"])for(const c of["<",">"]){const w=`${a}, ${b}, ${c}`;if(w!==right)W.push(w)}const ex=T.map(z=>[_pe27(z.p,z.q,"a"),_pe27(z.p,z.q,"b")]);
+  return mcFrom(`a ${rel} b일 때, 다음 (   ) 안에 알맞은 부등호를 차례로 나열한 것은?\n${ex.map(z=>`${z[0]} (   ) ${z[1]}`).join(",   ")}`,right,sh(W),`a, b에 곱한(나눈) 수가 양수이면 부등호의 방향이 그대로이고, 음수이면 바뀐다. 따라서 ${right}이다.`,{kind:"y25_fill",ck:{fill3:{pre:`a ${rel} b`,ex}}})})
+);
+/* 범위 문자열 */
+const _iv27=(lo,loC,hi,hiC,v)=>`${_n27(lo)} ${loC?"≤":"<"} ${v} ${hiC?"≤":"<"} ${_n27(hi)}`;
+const _img27=(lo,loC,hi,hiC,p,q)=>{const f=x=>qadd(qmul(p,x),q);return p[0]>0?[f(lo),loC,f(hi),hiC]:[f(hi),hiC,f(lo),loC]};
+GM25.중.push(
+ /* x의 범위 → A = px + q 의 범위 */
+ _nn(()=>{const lo=R(-5,2),hi=lo+R(2,6),loC=R(0,1),hiC=loC?0:1;const p=Qi(pick([-3,-2,-1,2,3,4,-4])),q=Qi(R(-7,9));const I=_img27(Qi(lo),loC,Qi(hi),hiC,p,q);const A=pick(["A","y"]);
+  const right=_iv27(I[0],I[1],I[2],I[3],A);const W=[_iv27(I[0],!I[1],I[2],!I[3],A),_iv27(I[0],1,I[2],1,A),_iv27(I[0],0,I[2],0,A),_iv27(qmul(I[2],Qi(-1)),I[3],qmul(I[0],Qi(-1)),I[1],A),_iv27(qadd(I[0],Qi(-2)),I[1],I[2],I[3],A)].filter(z=>z!==right);
+  const ex=_lin27(p,q);return mcFrom(`${_iv27(Qi(lo),loC,Qi(hi),hiC,"x")}일 때, ${A} = ${ex}의 값의 범위는?`,right,W,`각 변에 ${_jo26(_n27(p),"을를")} ${q[0]?`곱하고 ${_jo26(_n27(q),"을를")} 더한다`:"곱한다"}.${p[0]<0?" 음수를 곱하므로 부등호의 방향이 바뀐다.":""} 따라서 ${right}이다.`,{kind:"y25_range",ck:{rng:{pre:_iv27(Qi(lo),loC,Qi(hi),hiC,"x"),ex,v:A}}})}),
+ /* a < px + q ≤ b 의 a, b → 식의 값 */
+ _nn(()=>{const lo=R(-4,2),hi=lo+R(2,6),loC=R(0,1),hiC=loC?0:1;const p=Qi(pick([-3,-2,2,3,-1])),q=Qi(R(-6,8));const I=_img27(Qi(lo),loC,Qi(hi),hiC,p,q);const ex=_lin27(p,q);const ask=pick(["a + b","b − a","a − 2b","2a + b","ab"]);
+  const a=I[0][0],b=I[2][0];const val=ask==="a + b"?a+b:ask==="b − a"?b-a:ask==="a − 2b"?a-2*b:ask==="2a + b"?2*a+b:a*b;
+  return num(`${_iv27(Qi(lo),loC,Qi(hi),hiC,"x")}일 때, a ${I[1]?"≤":"<"} ${ex} ${I[3]?"≤":"<"} b이다. 이때 ${ask}의 값을 구하시오.`,[Qi(val)],`${ex}의 값의 범위는 ${_iv27(I[0],I[1],I[2],I[3],ex)}이므로 a = ${_z27(a)}, b = ${_z27(b)}이다. 따라서 ${ask} = ${_z27(val)}이다.`,{kind:"y25_ab",ck:{rng2:{pre:_iv27(Qi(lo),loC,Qi(hi),hiC,"x"),ex,a,b,ask:ask.replace("ab","a×b")}}})}),
+ /* p < q − rx ≤ s 의 x 범위 */
+ _nn(()=>{const xlo=R(-5,2),xhi=xlo+R(2,5),loC=R(0,1),hiC=loC?0:1;const p=Qi(pick([-4,-3,-2,2,3,4,5])),q=Qi(R(-6,8));const I=_img27(Qi(xlo),loC,Qi(xhi),hiC,p,q);const ex=_lin27(p,q);
+  const right=_iv27(Qi(xlo),loC,Qi(xhi),hiC,"x");const W=[_iv27(Qi(xlo),!loC,Qi(xhi),!hiC,"x"),_iv27(Qi(-xhi),hiC,Qi(-xlo),loC,"x"),_iv27(Qi(xlo),1,Qi(xhi),1,"x"),_iv27(Qi(xlo-1),loC,Qi(xhi),hiC,"x"),_iv27(Qi(xlo),loC,Qi(xhi+1),hiC,"x")].filter(z=>z!==right);
+  return mcFrom(`${_iv27(I[0],I[1],I[2],I[3],ex)}일 때, x의 값의 범위는?`,right,W,`${q[0]?`각 변에서 ${_jo26(_n27(q),"을를")} 빼고 `:"각 변을 "}${_ro26(_n27(p))} 나눈다.${p[0]<0?" 음수로 나누므로 부등호의 방향이 바뀐다.":""} 따라서 ${right}이다.`,{kind:"y25_back",ck:{rng:{pre:_iv27(I[0],I[1],I[2],I[3],ex),ex:"x",v:"x"}}})}),
+ /* 두 변수의 범위 → mx + ny 의 범위 */
+ _nn(()=>{const a1=R(-3,4),a2=a1+R(2,6),b1=R(-5,2),b2=b1+R(2,7);const m=pick([1,2,3]),n=pick([1,-1,2,-2]);const lo=m*a1+(n>0?n*b1:n*b2),hi=m*a2+(n>0?n*b2:n*b1);const ex=`${m===1?"":m}x ${n>0?"+":"−"} ${Math.abs(n)===1?"":Math.abs(n)}y`;
+  const right=_iv27(Qi(lo),0,Qi(hi),0,ex);const pr=(x,y)=>x<y?_iv27(Qi(x),0,Qi(y),0,ex):null;
+  const W=[pr(m*a1+n*b1,m*a2+n*b2),pr(m*a1+n*b2,m*a2+n*b1),_iv27(Qi(lo),1,Qi(hi),1,ex),pr(m*a1-n*b2,m*a2-n*b1),pr(m*a1-n*b1,m*a2-n*b2),pr(lo+1,hi-1),pr(lo-1,hi+1)].filter(z=>z&&z!==right);
+  const mx=m===1?"x":m+"x",ny=_cf27(n)+"y";
+  return mcFrom(`${_iv27(Qi(a1),0,Qi(a2),0,"x")}, ${_iv27(Qi(b1),0,Qi(b2),0,"y")}일 때, ${ex}의 값의 범위는?`,right,W,`${mx}의 범위는 ${_iv27(Qi(m*a1),0,Qi(m*a2),0,mx)}, ${ny}의 범위는 ${_iv27(Qi(Math.min(n*b1,n*b2)),0,Qi(Math.max(n*b1,n*b2)),0,ny)}이다. 작은 값끼리, 큰 값끼리 더하면 ${right}이다.`,{kind:"y25_sum",ck:{two:{x:[a1,a2],y:[b1,b2],m,n,ans:[lo,hi]}}})}),
+ /* 부등식에서 a, b 대소를 알아낸 뒤 옳은 것 */
+ _nn(()=>{const c=pick([-5,-4,-3,-2,2,3,4]),d=R(-6,6);if(!d)return null;const rel0=pick(["<",">"]);const cs=_cf27(c);const pre=`${cs}a ${d<0?"−":"+"} ${Math.abs(d)} ${rel0} ${cs}b ${d<0?"−":"+"} ${Math.abs(d)}`;const rel=c>0?rel0:_FL27[rel0];
+  const want=R(0,1);const it=[];const used=new Set();while(it.length<5){const {p,q}=_tp27();if(used.has(p.join()))continue;used.add(p.join());it.push({p,q})}const k=R(0,4);
+  const L=it.map((z,i)=>{const tr=z.p[0]>0?rel:_FL27[rel];const ok=(i===k)===!!want;return`${_pe27(z.p,z.q,"a")} ${ok?tr:_FL27[tr]} ${_pe27(z.p,z.q,"b")}`});
+  return mcFrom(`${pre}일 때, 다음 중 ${want?"옳은":"옳지 않은"} 것은?`,L[k],L.filter((_,i)=>i!==k),`양변에 ${_jo26(_z27(-d),"을를")} 더하면 ${cs}a ${rel0} ${cs}b이고, 양변을 ${_ro26(_z27(c))} 나누면 ${c<0?"부등호의 방향이 바뀌어 ":""}a ${rel} b이다. 이를 이용하여 각 보기를 확인하면 ${want?"옳은":"옳지 않은"} 것은 ${L[k]}이다.`,{kind:"y25_imply",ck:{tf:{pre,want:!!want}}})})
+);
+GM25.상.push(
+ /* 세 수의 부호 */
+ _nn(()=>{const S=[1,-1];let sg;for(;;){sg=[pick(S),pick(S),pick(S)];if(new Set(sg).size>1)break}const V=["a","b","c"];
+  const pr=(i,j)=>sg[i]*sg[j];const pool=[];for(const [i,j] of[[0,1],[0,2],[1,2]]){pool.push(pr(i,j)>0?`${V[i]}${V[j]} > 0`:`${V[i]}${V[j]} < 0`);pool.push(pr(i,j)>0?`⟦${V[j]}|${V[i]}⟧ > 0`:`⟦${V[j]}|${V[i]}⟧ < 0`);if(sg[i]!==sg[j])pool.push(sg[i]>0?`${V[i]} − ${V[j]} > 0`:`${V[j]} − ${V[i]} > 0`)}
+  const chosen=sh(pool).slice(0,3);const holds=(s,v)=>{const m=s.match(/^(⟦(\w)\|(\w)⟧|(\w)(\w)|(\w) − (\w)) ([<>]) 0$/);const w=m[2]?v[m[2]]/v[m[3]]:m[4]?v[m[4]]*v[m[5]]:v[m[6]]-v[m[7]];return m[8]===">"?w>0:w<0};
+  /* 크기까지 따져서 가능한 부호 조합이 하나뿐인지 */
+  const sols=[];for(const x of S)for(const y of S)for(const z of S){let ok=false;for(let t=0;t<300&&!ok;t++){const v={a:x*(0.1+Math.random()*5),b:y*(0.1+Math.random()*5),c:z*(0.1+Math.random()*5)};if(chosen.every(s=>holds(s,v)))ok=true}if(ok)sols.push([x,y,z])}
+  if(sols.length!==1||sols[0].join()!==sg.join())return null;const f=t=>t.map((s,i)=>`${V[i]} ${s>0?">":"<"} 0`).join(", ");const right=f(sg);const W=[];for(const x of S)for(const y of S)for(const z of S){const t=f([x,y,z]);if(t!==right)W.push(t)}
+  return mcFrom(`세 수 a, b, c에 대하여 ${chosen.join(", ")}일 때, 다음 중 옳은 것은?`,right,sh(W),`곱이나 몫이 양수이면 두 수의 부호가 같고, 음수이면 부호가 다르다. 또 차가 양수이면 앞의 수가 더 크므로, 부호가 다른 두 수 중 어느 쪽이 양수인지 알 수 있다. 조건을 모두 따지면 ${right}이다.`,{kind:"y25_sgn",ck:{sgn:chosen}})}),
+ /* 범위 안의 x에 대한 1/x, x, x², x³, −x 크기 순서 */
+ _nn(()=>{const I=pick([[Q(-1,2),Qi(0)],[Qi(0),Q(1,2)],[Qi(-1),Qi(0)],[Qi(0),Qi(1)],[Qi(1),Qi(2)],[Qi(-2),Qi(-1)]]);const xs=(qv(I[0])+qv(I[1]))/2;const E=[["⟦1|x⟧",x=>1/x],["x",x=>x],["x²",x=>x*x],["x³",x=>x**3],[MN+"x",x=>-x]];
+  const S=sh(E).slice(0,4);const ord=S.slice().sort((p,q)=>p[1](xs)-q[1](xs));const right=ord.map(z=>z[0]).join(" < ");const W=[];for(let t=0;t<40&&W.length<8;t++){const o=sh(S).map(z=>z[0]).join(" < ");if(o!==right&&!W.includes(o))W.push(o)}
+  const nf=v=>String(+v.toFixed(4)).replace("-",MN);
+  return mcFrom(`${_iv27(I[0],0,I[1],0,"x")}일 때, ${S.map(z=>z[0]).join(", ")}의 크기를 작은 것부터 차례로 나열한 것은?`,right,W,`범위 안의 수 x = ${nf(xs)}를 넣어 각 값을 구해 보면 ${ord.map(z=>`${z[0]} = ${nf(z[1](xs))}`).join(", ")}이다. 따라서 ${right}이다.`,{kind:"y25_order",ck:{ord:{I:[qv(I[0]),qv(I[1])],L:S.map(z=>z[0])}}})}),
+ /* |x| ≤ k 일 때 p ≤ m − nx ≤ q */
+ _nn(()=>{const k=R(1,5),m=R(-6,8),n=pick([2,3,-2,-3,4]);const lo=m-Math.abs(n)*k,hi=m+Math.abs(n)*k;const ask=pick(["pq","p + q","q − p"]);const val=ask==="pq"?lo*hi:ask==="p + q"?lo+hi:hi-lo;const ex=_lin27(Qi(-n),Qi(m));
+  return num(`|x| ≤ ${k}일 때, p ≤ ${ex} ≤ q이다. 이때 ${ask}의 값을 구하시오.`,[Qi(val)],`|x| ≤ ${k}이면 ${MN}${k} ≤ x ≤ ${k}이다. 이때 ${ex}의 값의 범위는 ${_z27(lo)} ≤ ${ex} ≤ ${_z27(hi)}이므로 p = ${_z27(lo)}, q = ${_z27(hi)}이고 ${ask} = ${_z27(val)}이다.`,{kind:"y25_abs",ck:{rng2:{pre:`${MN}${k} ≤ x ≤ ${k}`,ex,a:lo,b:hi,ask:ask==="pq"?"a×b":ask==="p + q"?"a + b":"b − a"}}})}),
+ /* 1/a − b 의 범위 */
+ _nn(()=>{const a1=R(1,4),a2=a1+R(1,3),b1=R(-4,1),b2=b1+R(2,5);const lo=qsub(Q(1,a2),Qi(b2)),hi=qsub(Q(1,a1),Qi(b1));const ex=pick(["⟦1|a⟧ − b","b − ⟦1|a⟧"]);const L=ex==="⟦1|a⟧ − b"?[lo,hi]:[qmul(hi,Qi(-1)),qmul(lo,Qi(-1))];
+  const right=_iv27(L[0],0,L[1],0,ex);const W=[_iv27(qsub(Q(1,a1),Qi(b2)),0,qsub(Q(1,a2),Qi(b1)),0,ex),_iv27(L[0],1,L[1],1,ex),_iv27(qsub(Qi(a1),Qi(b2)),0,qsub(Qi(a2),Qi(b1)),0,ex),_iv27(qmul(L[1],Qi(-1)),0,qmul(L[0],Qi(-1)),0,ex),_iv27(qsub(Q(1,a2),Qi(b1)),0,qsub(Q(1,a1),Qi(b2)),0,ex)].filter(z=>z!==right);
+  return mcFrom(`${_iv27(Qi(a1),0,Qi(a2),0,"a")}, ${_iv27(Qi(b1),0,Qi(b2),0,"b")}일 때, ${ex}의 값의 범위는?`,right,W,`a가 양수이므로 ${_iv27(Q(1,a2),0,Q(1,a1),0,"⟦1|a⟧")}이고, ${_iv27(Qi(-b2),0,Qi(-b1),0,MN+"b")}이다. 작은 값끼리, 큰 값끼리 더하면 ${right}이다.`,{kind:"y25_recip",ck:{two2:{a:[a1,a2],b:[b1,b2],ex,L:[qv(L[0]),qv(L[1])]}}})}),
+ /* a > 0, b < 0, a + b > 0 일 때 대소 */
+ _nn(()=>{const pos=R(0,1);const pre=pos?"a > 0, b < 0, a + b > 0":"a < 0, b > 0, a + b > 0";const A=pos?5:-2,Bv=pos?-2:5;const S=[["a",A],["b",Bv],[MN+"a",-A],[MN+"b",-Bv]];
+  const big=R(0,1);const ord=S.slice().sort((p,q)=>big?q[1]-p[1]:p[1]-q[1]);const sgn=big?" > ":" < ";const right=ord.map(z=>z[0]).join(sgn);const W=[];for(let t=0;t<50&&W.length<8;t++){const o=sh(S).map(z=>z[0]).join(sgn);if(o!==right&&!W.includes(o))W.push(o)}
+  return mcFrom(`${pre}일 때, a, b, ${MN}a, ${MN}b의 대소 관계를 부등호를 써서 나타낸 것은?`,right,W,`${pos?"a는 양수, b는 음수이고 a + b > 0이므로 a의 절댓값이 b의 절댓값보다 크다":"a는 음수, b는 양수이고 a + b > 0이므로 b의 절댓값이 a의 절댓값보다 크다"}. 조건에 맞는 수 a = ${_z27(A)}, b = ${_z27(Bv)}를 넣어 보면 ${right}이다.`,{kind:"y25_four",ck:{four:{pre,big}}})})
+);
+
+/* ═════ m206 일차부등식의 풀이 ═════ */
+GM26.하.push(
+ /* 일차부등식인 것 / 아닌 것 */
+ _nn(()=>{const want=R(0,1);const n=()=>R(2,7);
+  const Y=[()=>`${n()}x ≥ x + ${n()}`,()=>`⟦1|${n()}⟧x ≤ ${MN}${n()}`,()=>`${n()} < ${MN}1 + x`,()=>{const a=n();return`x${sup(2)} + ${a}x > x${sup(2)} − ${n()}`},()=>{const a=n();return`${a}(x − 1) < ${a+R(1,3)}x`}];
+  const N=[()=>{const a=n();return`x − ${a} < x + ${n()}`},()=>`x${sup(2)} − ${n()} > ${n()}x`,()=>`${n()}x − 1 = 0`,()=>{const a=n();return`${a}x + 1 < ${a}x + ${n()}`},()=>{const a=n();return`x + x > 2(x + ${a})`},()=>`${n()}x + ${n()}`];
+  const one=want?pick(Y)():pick(N)();const rest=sh(want?N:Y).slice(0,4).map(g=>g());
+  return mcFrom(`다음 중 일차부등식${want?"인":"이 아닌"} 것은?`,one,rest,`모든 항을 좌변으로 옮겨 정리했을 때 (일차식) > 0, (일차식) < 0, (일차식) ≥ 0, (일차식) ≤ 0 중 하나의 꼴이 되는 부등식이 일차부등식이다. x²이 있어도 정리하여 없어지면 일차부등식이고, x항이 없어지거나 등호(=)를 쓴 식은 일차부등식이 아니다. 정답은 ${one}이다.`,{kind:"y26_is",ck:{is:{want:!!want}}})}),
+ /* 일차부등식 풀기 */
+ _nn(()=>{const t=R(0,2);let L,Rr,a,b,c,d;const op=_ops27();
+  if(t===0){a=R(-6,6);b=R(-9,9);c=R(-6,6);d=R(-9,9);if(!a&&!b||!c&&!d)return null;L=_lin27(Qi(a),Qi(b));Rr=_lin27(Qi(c),Qi(d))}
+  else if(t===1){const p=R(2,4)*(R(0,1)?-1:1),u=R(1,3),w=R(-5,5),q=R(-5,5),s=R(1,3)*(R(0,1)?-1:1),z=R(-5,5);if(!w||!z)return null;a=p*u;b=p*w+q;c=s;d=s*z;L=`${_cf27(p)}(${_lin27(Qi(u),Qi(w))})${q?(q<0?` − ${-q}`:` + ${q}`):""}`;Rr=`${_cf27(s)}(${_lin27(Qi(1),Qi(z))})`}
+  else{const u=R(1,5),w=R(-6,6),k=R(-4,4),e=R(1,5);if(!k)return null;a=u;b=w;c=k;d=e;L=_lin27(Qi(u),Qi(w));Rr=_lin27(Qi(k),Qi(e))}
+  if(a===c)return null;const s=_solve27(Qi(a),Qi(b),op,Qi(c),Qi(d));if(s.k[1]>6)return null;const ineq=`${L} ${op} ${Rr}`;const A=a-c,Bv=d-b;
+  return mcFrom(`일차부등식 ${ineq}의 해는?`,_ss27(s),_sw27(s),`${t===1?"괄호를 풀고 ":""}x항은 좌변으로, 상수항은 우변으로 이항하여 정리하면 ${_cf27(A)}x ${op} ${_z27(Bv)}이다.${A===1?"":` 양변을 ${_ro26(_z27(A))} 나누면${A<0?" (음수로 나누므로 부등호의 방향이 바뀜)":""}`} ${_ss27(s)}이다.`.replace(/\. x/,". 따라서 x"),{kind:"y26_solve",ck:{sol:{ineq}}})}),
+ /* 계수가 소수·분수인 부등식 */
+ _nn(()=>{const op=_ops27();let ineq,a,b,c,d,dec;if(R(0,1)){dec=1;const A=R(-9,9),B=R(-20,20),C=R(-9,9),D=R(-20,20);if(A===C||!A&&!B||!C&&!D)return null;a=Q(A,10);b=Q(B,10);c=Q(C,10);d=Q(D,10);
+   const term=(m,k)=>`${m[0]===0?"":(m[0]<0?MN:"")+String(Math.abs(qv(m)))+"x"}${k[0]===0?"":(m[0]===0?(k[0]<0?MN:"")+Math.abs(qv(k)):(k[0]<0?" − ":" + ")+Math.abs(qv(k)))}`;ineq=`${term(a,b)} ${op} ${term(c,d)}`}
+  else{dec=0;const p=pick([2,3,4]),q=pick([3,4,5,6]);if(p===q)return null;const u=R(-4,4),w=R(-6,6),z=R(-4,4),y=R(-6,6),e=R(-3,3);if(!u&&!w||!z&&!y)return null;
+   ineq=`⟦${_lin27(Qi(u),Qi(w))}|${p}⟧ − ⟦${_lin27(Qi(z),Qi(y))}|${q}⟧ ${op} ${_z27(e)}`;a=qsub(Q(u,p),Q(z,q));b=qsub(Q(w,p),Q(y,q));c=Qi(0);d=Qi(e);if(a[0]===0)return null}
+  const s=_solve27(a,b,op,c,d);if(s.all||s.none||s.k[1]>9||Math.abs(qv(s.k))>60)return null;
+  return mcFrom(`일차부등식 ${_jo26(ineq,"을를")} 풀면?`,_ss27(s),_sw27(s),`양변에 ${dec?"10을":"분모의 최소공배수를"} 곱하여 계수를 정수로 고친 뒤 푼다. 해는 ${_ss27(s)}이다.`,{kind:"y26_dec",ck:{sol:{ineq}}})}),
+ /* 만족하는 가장 큰/작은 정수, 자연수의 개수 */
+ _nn(()=>{const op=_ops27();const a=R(-6,6),b=R(-12,12),c=R(-6,6),d=R(-12,12);if(a===c||!a&&!b||!c&&!d)return null;const s=_solve27(Qi(a),Qi(b),op,Qi(c),Qi(d));const k=qv(s.k);const L=`${_lin27(Qi(a),Qi(b))} ${op} ${_lin27(Qi(c),Qi(d))}`;
+  const ints=rng(-200,200).filter(x=>_cmp27(s.op,x,k));const up=s.op==="<"||s.op==="≤";const nat=ints.filter(x=>x>=1);
+  if(R(0,1)){const v=up?Math.max(...ints):Math.min(...ints);return num(`부등식 ${_jo26(L,"을를")} 만족하는 x의 값 중에서 가장 ${up?"큰":"작은"} 정수를 구하시오.`,[Qi(v)],`부등식을 풀면 ${_ss27(s)}이다. 이를 만족하는 가장 ${up?"큰":"작은"} 정수는 ${_z27(v)}이다.`,{kind:"y26_int",ck:{cnt2:{ineq:L,mode:up?"max":"min"}}})}
+  if(!up||nat.length<1||nat.length>12)return null;return num(`부등식 ${_jo26(L,"을를")} 만족하는 자연수 x의 개수를 구하시오.`,[Qi(nat.length)],`부등식을 풀면 ${_ss27(s)}이다. 이를 만족하는 자연수는 ${_ro26(nat.join(", "))} ${nat.length}개이다.`,{kind:"y26_int",ck:{cnt2:{ineq:L,mode:"nat"}}})})
+);
+GM26.중.push(
+ /* 풀이 과정에서 처음으로 잘못된 곳 */
+ _nn(()=>{const p=pick([2,3,4,5]),sgn=pick([-1,1]),c=R(1,9)*(R(0,1)?-1:1),r=R(-9,9);const op=_ops27();const coef=sgn<0?`${MN}⟦x|${p}⟧`:`⟦x|${p}⟧`;const rhs=r-c;const m=sgn*p;const fin=sgn<0?_FL27[op]:op;
+  const cS=c<0?` − ${-c}`:` + ${c}`,cU=c<0?` + ${-c}`:` − ${c}`;const prob=`${coef}${cS} ${op} ${_z27(r)}`;
+  const st=[c<0?`양변에 ${_jo26(String(-c),"을를")} 더한다.`:`양변에서 ${_jo26(String(c),"을를")} 뺀다.`,`${coef}${cS}${cU} ${op} ${_z27(r)}${cU}`,`${coef} ${op} ${_z27(rhs)}`,`양변에 ${_jo26(_z27(m),"을를")} 곱한다.`,`x ${fin} ${_z27(rhs*m)}`];
+  const bad=R(0,2);let k,e;
+  if(bad===0){st[4]=`x ${_FL27[fin]} ${_z27(rhs*m)}`;k=4;e=m<0?`음수 ${_jo26(_z27(m),"을를")} 곱하면 부등호의 방향이 바뀌어야 한다. 바른 해는 x ${fin} ${_z27(rhs*m)}이다.`:`양수 ${_jo26(_z27(m),"을를")} 곱하면 부등호의 방향은 그대로이다. 바른 해는 x ${fin} ${_z27(rhs*m)}이다.`}
+  else if(bad===1){const w=r+c;st[2]=`${coef} ${op} ${_z27(w)}`;st[4]=`x ${fin} ${_z27(w*m)}`;k=2;e=`${_z27(r)}${cU} = ${_z27(rhs)}이므로 ${_jo26(`${coef} ${op} ${_z27(rhs)}`,"이가")} 되어야 한다. 바른 해는 x ${fin} ${_z27(rhs*m)}이다.`}
+  else{st[1]=`${coef}${cS}${cU} ${op} ${_z27(r)}`;st[2]=`${coef} ${op} ${_z27(r)}`;st[4]=`x ${fin} ${_z27(r*m)}`;k=1;e=`우변에도 같은 수를 ${c<0?"더해야":"빼야"} 한다. 바른 해는 x ${fin} ${_z27(rhs*m)}이다.`}
+  const body=st.map((s,i)=>`${_LT27[i]} ${s}`).join("\n");
+  return Object.assign(mc(`다음은 일차부등식 ${_jo26(prob,"을를")} 푼 과정이다. 처음으로 잘못된 곳은?\n${body}`,_LT27[k],_LT27.filter((_,i)=>i!==k),e),{kind:"y26_steps",nock:1})}),
+ /* 해가 주어질 때 상수 a */
+ _nn(()=>{const t=R(0,2);const op=_ops27();
+  if(t===0){const a=R(-5,5),b=R(-9,9);if(!a||!b)return null;const s=_solve27(Qi(a),Qi(b),op,Qi(0),Qi(0));if(s.k[1]!==1)return null;
+   const L=`ax ${b<0?"−":"+"} ${Math.abs(b)} ${op} 0`;return num(`x에 대한 일차부등식 ${L}의 해가 ${_ss27(s)}일 때, 상수 a의 값을 구하시오.`,[Qi(a)],`ax ${op} ${_z27(-b)}의 해가 ${_ss27(s)}이므로 ${s.op===op?"a > 0이고":"부등호의 방향이 바뀌었으므로 a < 0이고"} ⟦${_z27(-b)}|a⟧ = ${_n27(s.k)}이다. 따라서 a = ${_z27(a)}이다.`,{kind:"y26_param",ck:{par:{ineq:L,sol:_ss27(s),v:{a}}}})}
+  const p=R(2,6),q=R(1,p-1)*(R(0,1)?-1:1),a=R(-9,9),c=R(-9,9);if(!a)return null;const s=_solve27(Qi(p),Qi(a),op,Qi(q),Qi(c));if(s.k[1]!==1)return null;const D=p-q;const cm=c?`${_z27(c)} − a`:`${MN}a`;const fr=D===1?cm:`⟦${cm}|${D}⟧`;
+  const L=`${p}x + a ${op} ${_lin27(Qi(q),Qi(c))}`;return num(`x에 대한 일차부등식 ${L}의 해가 ${_ss27(s)}일 때, 상수 a의 값을 구하시오.`,[Qi(a)],`x항은 좌변으로, 상수항은 우변으로 이항하면 ${D===1?`x ${op} ${cm}이다`:`${D}x ${op} ${cm}이므로 해는 x ${op} ${fr}이다`}. 이것이 ${_jo26(_ss27(s),"과와")} 같으므로 ${fr} = ${_n27(s.k)}, a = ${_z27(a)}이다.`,{kind:"y26_param",ck:{par:{ineq:L,sol:_ss27(s),v:{a}}}})}),
+ /* a < 0 일 때 문자가 있는 부등식 */
+ _nn(()=>{const op=_ops27();const sg=pick([1,-1]),k=R(1,6)*(R(0,1)?-1:1);const L=`${sg<0?MN:""}ax ${k<0?"−":"+"} ${Math.abs(k)} ${op} 0`;const cs=-sg;const fop=cs>0?op:_FL27[op];
+  const kv=-k*sg;const rs=`x ${fop} ${kv<0?MN:""}⟦${Math.abs(kv)}|a⟧`;const alt=o=>`x ${o} ${kv<0?"":MN}⟦${Math.abs(kv)}|a⟧`,alt2=o=>`x ${o} ${kv<0?MN:""}⟦${Math.abs(kv)}|a⟧`;
+  const W=[alt2(_FL27[fop]),alt(fop),alt(_FL27[fop]),alt2(_ST27[fop]),`x ${fop} ${kv<0?MN:""}${Math.abs(kv)===1?"":Math.abs(kv)}a`];
+  return mcFrom(`a < 0일 때, x에 대한 부등식 ${L}의 해는?`,rs,W,`${sg<0?MN:""}ax ${op} ${_z27(-k)}이고 x의 계수 ${sg<0?MN+"a":"a"}는 ${cs>0?"양수":"음수"}이다. ${cs>0?"양변을 "+MN+"a로 나누면 ":"음수로 나누면 부등호의 방향이 바뀌므로 "}${rs}이다.`,{kind:"y26_neg",ck:{neg:{ineq:L}}})}),
+ /* 두 부등식의 해가 같을 때 a */
+ _nn(()=>{const op=pick(["<",">"]);const p=R(2,5),q=R(-9,9),r=R(-9,9);if(!q)return null;const s1=_solve27(Qi(p),Qi(q),op,Qi(0),Qi(r));if(s1.k[1]!==1)return null;const k=s1.k[0];
+  const u=R(-5,5),w=R(-5,5);if(u===w||!u||!w)return null;const cst=R(-9,9);const A=u-w;const op2=A>0?s1.op:_FL27[s1.op];const a=A*k+cst;
+  const L1=`${p}x ${q<0?"−":"+"} ${Math.abs(q)} ${op} ${_z27(r)}`,L2=`${_lin27(Qi(u),Qi(cst))} ${op2} a ${w<0?"−":"+"} ${Math.abs(w)===1?"":Math.abs(w)}x`;const aM=cst===0?"a":cst<0?`a + ${-cst}`:`a − ${cst}`;
+  return num(`두 일차부등식 ${L1}, ${L2}의 해가 서로 같을 때, 상수 a의 값을 구하시오.`,[Qi(a)],`첫 번째 부등식의 해는 ${_ss27(s1)}이다. 두 번째 부등식을 정리하면 ${_cf27(A)}x ${op2} ${aM}이고, 해가 ${_ss27(s1)}이 되려면 ${aM} = ${_z27(A*k)}이어야 한다. 따라서 a = ${_z27(a)}이다.`,{kind:"y26_same",ck:{same:{L1,L2,v:{a}}}})})
+);
+GM26.상.push(
+ /* (pa + qb)x + (ra + sb) < 0 의 해가 x < k 일 때 다른 부등식 */
+ _nn(()=>{let a0=R(-4,4),b0=R(1,4);if(!a0)return null;const g=gcdI(Math.abs(a0),b0);a0/=g;b0/=g;const [p,q,r,s]=[pick([1,2]),pick([1,-1,2]),pick([2,-2,1,3]),pick([-2,2,-1,1])];if(p*s===q*r)return null;const A=p*a0+q*b0,Bv=r*a0+s*b0;if(A<=0||!Bv)return null;const k=Q(-Bv,A);if(k[1]>3)return null;
+  const [p2,q2,r2,s2]=[pick([1,-1,2]),pick([-2,1,-3,2]),pick([-1,2,-2,3]),pick([2,-1,1,-2])];const A2=p2*a0+q2*b0,B2=r2*a0+s2*b0;if(!A2||!B2)return null;const op2=pick([">","<"]);const sol=_solve27(Qi(A2),Qi(B2),op2,Qi(0),Qi(0));if(sol.k[1]>4)return null;
+  const cf=(x,y)=>{const t=[];if(x)t.push(`${_cf27(x)}a`);if(y)t.push(`${t.length?(y<0?"− ":"+ "):(y<0?MN:"")}${Math.abs(y)===1?"":Math.abs(y)}b`);return t.join(" ")};
+  const I1=`(${cf(p,q)})x + ${cf(r,s).startsWith(MN)?"("+cf(r,s)+")":cf(r,s)} < 0`,I2=`(${cf(p2,q2)})x + ${cf(r2,s2).startsWith(MN)?"("+cf(r2,s2)+")":cf(r2,s2)} ${op2} 0`;
+  const rel=a0===b0?"a = b":b0===1?`a = ${_cf27(a0)}b`:a0===1?`b = ${b0}a`:a0===-1?`b = ${MN}${b0}a`:`${b0}a = ${_z27(a0)}b`;
+  return mcFrom(`x에 대한 부등식 ${I1}의 해가 ${_ss27({op:"<",k})}일 때, x에 대한 부등식 ${I2}의 해는?`,_ss27(sol),_sw27(sol),`해가 x < ${_n27(k)}이므로 ${cf(p,q)} > 0이고, x < ⟦${cf(-r,-s)}|${cf(p,q)}⟧에서 ⟦${cf(-r,-s)}|${cf(p,q)}⟧ = ${_n27(k)}이다. 이를 정리하면 ${rel}이고 b > 0이다. 이것을 두 번째 부등식에 넣어 b에 대한 식으로 나타낸 뒤 풀면 ${_ss27(sol)}이다.`,{kind:"y26_param2",ck:{p2:{I1,I2,a0,b0,k:qv(k)}}})}),
+ /* a < m 일 때 (a − m)x ≥ n(a − m) 꼴 */
+ _nn(()=>{const m=R(2,5),n=pick([-4,-3,-2,-1,1,2,3,4]);const op=_ops27();const big=R(0,1);const K=n*m;
+  const L=`ax ${K>0?"+ "+K:"− "+(-K)} ${op} ${m}x ${n<0?"− ":"+ "}${Math.abs(n)===1?"":Math.abs(n)}a`;const cond=big?`a > ${m}`:`a < ${m}`;const fop=big?op:_FL27[op];const right=`x ${fop} ${_z27(n)}`;
+  const W=[`x ${_FL27[fop]} ${_z27(n)}`,`x ${fop} ${_z27(-n)}`,`x ${_ST27[fop]} ${_z27(n)}`,`x ${fop} ${_cf27(n)}a`,`x ${fop} a − ${m}`];
+  return mcFrom(`${cond}일 때, x에 대한 일차부등식 ${L}의 해는?`,right,W,`정리하면 (a − ${m})x ${op} ${_cf27(n)}a ${K>0?"− "+K:"+ "+(-K)}, 즉 (a − ${m})x ${op} ${_cf27(n)}(a − ${m})이다. ${cond}이므로 a − ${m}${big?" > 0":" < 0"}이고, 양변을 a − ${m}로 나누면${big?"":" 부등호의 방향이 바뀌어"} ${right}이다.`,{kind:"y26_aless",ck:{aless:{ineq:L,m,big}}})}),
+ /* (a − p)x > b 의 해가 x < 1/q, b² = c² */
+ _nn(()=>{const p=R(-3,5),q=R(2,5),c=R(1,3);const b=-c,a=p+q*b;const op=pick([">","≥"]);const ask=pick(["a + b","ab","a − b"]);const val=ask==="a + b"?a+b:ask==="ab"?a*b:a-b;
+  const ap=p===0?"a":p<0?`a + ${-p}`:`a − ${p}`;const L=`${p===0?"a":"("+ap+")"}x ${op} b`;const sol=`x ${_FL27[op]} ⟦1|${q}⟧`;
+  return num(`x에 대한 일차부등식 ${L}의 해가 ${sol}일 때, ${ask}의 값을 구하시오. (단, a, b는 상수이고 b${sup(2)} = ${c*c})`,[Qi(val)],`부등호의 방향이 바뀌었으므로 ${ap} < 0이고, 해는 x ${_FL27[op]} ⟦b|${ap}⟧이다. ⟦b|${ap}⟧ = ⟦1|${q}⟧에서 ${ap} = ${q}b이고, ${ap} < 0이므로 b < 0이다. b${sup(2)} = ${c*c}에서 b = ${_z27(b)}, ${ap} = ${_z27(q*b)}이므로 a = ${_z27(a)}이다. 따라서 ${ask} = ${_z27(val)}이다.`,{kind:"y26_b2",ck:{b2:{ineq:L,sol,a,b,c}}})}),
+ /* 반올림 기호 */
+ _nn(()=>{const lo=R(1,4),hi=lo+R(2,3),d=pick([2,3,4,5]),e=R(-3,3);const tlo=lo+0.5,thi=hi-0.5;const X1=Q(Math.round((tlo*d-e)*2),2),X2=Q(Math.round((thi*d-e)*2),2);
+  const tS=`⟦${e<0?"x − "+(-e):e?"x + "+e:"x"}|${d}⟧`;const right=`${_n27(X1)} ≤ x < ${_n27(X2)}`;
+  const W=[`${_n27(X1)} < x ≤ ${_n27(X2)}`,`${_n27(X1)} ≤ x ≤ ${_n27(X2)}`,`${_z27(lo*d-e)} < x < ${_z27(hi*d-e)}`,`${_n27(qsub(X1,Qi(d)))} ≤ x < ${_n27(qsub(X2,Qi(d)))}`,`${_n27(qadd(X1,Qi(d)))} ≤ x < ${_n27(qadd(X2,Qi(d)))}`];if(hi-lo>2)W.push(`${_z27((lo+1)*d-e)} ≤ x < ${_z27((hi-1)*d-e)}`);
+  return mcFrom(`기호 [a]는 a를 소수점 아래 첫째 자리에서 반올림한 정수를 나타낸다. 예를 들어 [3.49] = 3, [6.5] = 7이다. 부등식 ${lo} < [${tS}] < ${_jo26(String(hi),"을를")} 만족하는 x의 값의 범위는?`,right,W,`[${tS}]는 정수이므로 ${lo+1} ≤ [${tS}] ≤ ${hi-1}이다. 반올림하여 ${lo+1} 이상 ${hi-1} 이하가 되는 수의 범위는 ${tlo} 이상 ${thi} 미만이므로 ${tlo} ≤ ${tS} < ${thi}이다. 이를 풀면 ${right}이다.`,{kind:"y26_round",ck:{round:{lo,hi,d,e}}})}),
+ /* 만족하는 자연수가 k개일 때 a의 범위 */
+ _nn(()=>{const p=R(2,5),q=R(1,p-1),k=R(2,5),c=R(-4,4);const m=p-q;const strict=R(0,1);const op=strict?"<":"≤";
+  const lo=k*m-c,hi=(k+1)*m-c;const iv=(x,y,s1,s2)=>`${_z27(x)} ${s1?"≤":"<"} a ${s2?"≤":"<"} ${_z27(y)}`;const right=strict?iv(lo,hi,0,1):iv(lo,hi,1,0);
+  const W=[strict?iv(lo,hi,1,0):iv(lo,hi,0,1),iv(lo,hi,1,1),iv(lo,hi,0,0),strict?iv(lo+m,hi+m,0,1):iv(lo+m,hi+m,1,0),strict?iv(lo-m,hi-m,0,1):iv(lo-m,hi-m,1,0)];
+  const aS=c<0?`a − ${-c}`:c?`a + ${c}`:"a";const fr=m===1?aS:`⟦${aS}|${m}⟧`;
+  const L=`${p}x − a ${op} ${_lin27(Qi(q),Qi(c))}`;return mcFrom(`x에 대한 일차부등식 ${_jo26(L,"을를")} 만족하는 자연수 x가 ${k}개일 때, 상수 a의 값의 범위는?`,right,W,`부등식을 풀면 x ${op} ${fr}이다. 이를 만족하는 자연수가 1, 2, …, ${k}의 ${k}개이려면 ${strict?`${k} < ${fr} ≤ ${k+1}`:`${k} ≤ ${fr} < ${k+1}`}이어야 하므로 ${right}이다.`,{kind:"y26_natcnt",ck:{natcnt:{ineq:L,k}}})})
+);
+
+/* ═════ m207 일차부등식의 활용 ═════ */
+const _ul27=s=>s.replace(/(.)을\(를\)/g,(z,c)=>{const code=c.charCodeAt(0)-0xAC00;return c+(code>=0&&code<11172&&code%28?"을":"를")});
+GM27.하.push(
+ /* 가까운 가게 vs 할인점(교통비) */
+ _nn(()=>{const t=R(0,1);const [nm,unit]=pick([["공책","권"],["캔 음료","개"],["장미","송이"],["볼펜","자루"]]);let near,far,fare,pct;
+  if(t===0){near=R(5,15)*100;far=near-R(1,4)*100;fare=R(8,30)*100}else{near=R(5,15)*100;pct=pick([10,20,25,30]);far=near*(100-pct)/100;if(far%10)return null;fare=R(8,30)*100}
+  let n=1;while(!(far*n+fare<near*n))n++;if(n<3||n>40)return null;
+  const q=_ul27(t===0?`집 근처 가게에서 한 ${unit}에 ${near}원인 ${nm}을(를) 할인점에서는 ${far}원에 판다. 할인점에 다녀오는 왕복 교통비가 ${fare}원일 때, ${nm}을(를) 몇 ${unit} 이상 사야 할인점에서 사는 것이 더 유리한지 구하시오.`:`집 근처 가게에서 한 ${unit}에 ${near}원인 ${nm}을(를) 할인점에서는 ${pct}% 할인하여 판다. 할인점에 다녀오는 왕복 교통비가 ${fare}원일 때, ${nm}을(를) 몇 ${unit} 이상 사야 할인점에서 사는 것이 더 유리한지 구하시오.`);
+  return num(q,[Qi(n)],_ul27(`${nm}을(를) x${unit} 산다고 하면 ${near}x > ${far}x + ${fare}이어야 한다. 이를 풀면 x > ${_n27(Q(fare,near-far))}이므로 ${n}${unit} 이상 사야 한다.`),{kind:"y27_shop",ck:{bf:{f:`${far}x + ${fare} < ${near}x`,first:n}}})}),
+ /* 평균 점수 */
+ _nn(()=>{const k=R(2,4);const S=Array.from({length:k},()=>R(70,98));const T=R(80,92);const need=T*(k+1)-S.reduce((a,b)=>a+b,0);if(need<60||need>100)return null;
+  return num(`수학 시험에서 ${S.map((s,i)=>`${i+1}회에 ${s}점`).join(", ")}을 받았다. ${k+1}회까지의 평균이 ${T}점 이상이 되려면 ${k+1}회 시험에서 몇 점 이상을 받아야 하는지 구하시오.`,[Qi(need)],`${k+1}회 점수를 x점이라 하면 ⟦${S.join(" + ")} + x|${k+1}⟧ ≥ ${T}이다. 양변에 ${_jo26(String(k+1),"을를")} 곱하여 풀면 x ≥ ${need}이다.`,{kind:"y27_avg",ck:{bf:{f:`(${S.join(" + ")} + x) ÷ ${k+1} ≥ ${T}`,first:need}}})}),
+ /* 예금액 비교 */
+ _nn(()=>{const a0=R(10,60)*100,b0=R(10,60)*100,a=R(3,9)*100,b=R(1,5)*100;const m=pick([1,2]);if(a<=b*m)return null;let n=1;while(!(a0+a*n>=m*(b0+b*n)))n++;if(n<2||n>30)return null;
+  return num(`현재 민지는 ${a0}원, 제우는 ${b0}원을 예금하였다. 다음 달부터 매달 민지는 ${a}원, 제우는 ${b}원씩 예금한다면, 민지의 예금액이 제우의 예금액${m===1?"":`의 ${m}배`} 이상이 되는 것은 몇 개월 후부터인지 구하시오.`,[Qi(n)],`x개월 후 민지의 예금액은 (${a0} + ${a}x)원, 제우의 예금액은 (${b0} + ${b}x)원이다. ${a0} + ${a}x ≥ ${m===1?`${b0} + ${b}x`:`${m}(${b0} + ${b}x)`}를 풀면 x ≥ ${_n27(Q(m*b0-a0,a-m*b))}이므로 ${n}개월 후부터이다.`,{kind:"y27_save",ck:{bf:{f:`${a0} + ${a}x ≥ ${m}(${b0} + ${b}x)`,first:n}}})})
+);
+GM27.중.push(
+ /* 남는 시간 동안 왕복 */
+ _nn(()=>{const v=R(2,6),T=R(1,3),m=pick([10,15,20,30]);const d=Q(v*(T*60-m),120);if(d[0]<=0||d[1]>12)return null;
+  return num(`기차 출발 시각까지 ${T}시간의 여유가 있어 역 근처 상점에서 물건을 사 오려고 한다. 시속 ${v} km로 걸어서 다녀오고 물건을 사는 데 ${m}분이 걸린다면, 역에서 몇 km 이내에 있는 상점까지 다녀올 수 있는지 구하시오.`,[d],`상점까지의 거리를 x km라 하면 (가는 시간) + (물건 사는 시간) + (오는 시간) ≤ ${T}이므로 ⟦x|${v}⟧ + ⟦${m}|60⟧ + ⟦x|${v}⟧ ≤ ${T}이다. 이를 풀면 x ≤ ${_n27(d)}이다.`,{kind:"y27_walk",ck:{lim:{f:`x ÷ ${v} + ${m} ÷ 60 + x ÷ ${v} ≤ ${T}`,ans:qv(d),dir:"max"}}})}),
+ /* 올라갈 때와 내려올 때 속력이 다른 등산 */
+ _nn(()=>{const u=R(2,4),w=u+R(1,3),T=R(2,6),mm=pick([0,0,20,30,40]);const tot=Q(T*60+mm,60);const d=qdiv(tot,Q(u+w,u*w));if(d[1]>6)return null;
+  return num(`등산을 하는데 올라갈 때는 시속 ${u} km, 내려올 때는 같은 길을 시속 ${w} km로 걸어서 전체 걸리는 시간을 ${T}시간${mm?` ${mm}분`:""} 이내로 하려고 한다. 최대 몇 km 지점까지 올라갔다 내려올 수 있는지 구하시오.`,[d],`올라간 거리를 x km라 하면 ⟦x|${u}⟧ + ⟦x|${w}⟧ ≤ ${_n27(tot)}이다. 양변에 ${_jo26(String(u*w),"을를")} 곱하여 풀면 x ≤ ${_n27(d)}이다.`,{kind:"y27_hike",ck:{lim:{f:`x ÷ ${u} + x ÷ ${w} ≤ ${qv(tot)}`,ans:qv(d),dir:"max"}}})}),
+ /* 단체 할인 */
+ _nn(()=>{const N=pick([20,25,30,40,50]),pct=pick([10,15,20,25,30]);let n=1;while(!(n*100>N*(100-pct)))n++;if(n>=N)return null;const price=R(3,12)*1000;
+  return num(`어느 박물관의 입장료는 한 사람에 ${price}원이고, ${N}명 이상의 단체는 입장료를 ${pct}% 할인해 준다. ${N}명 미만인 모임이 입장할 때, 몇 명 이상이면 ${N}명의 단체 입장권을 사는 것이 유리한지 구하시오.`,[Qi(n)],`인원을 x명이라 하면 ${price}x > ${price} × ${N} × ⟦${100-pct}|100⟧이어야 한다. 이를 풀면 x > ${_n27(Q(N*(100-pct),100))}이므로 ${n}명 이상이면 유리하다.`,{kind:"y27_group",ck:{bf:{f:`${price}x > ${price} × ${N} × ${100-pct} ÷ 100`,first:n}}})}),
+ /* 소금물 */
+ _nn(()=>{const t=R(0,2);
+  if(t===0){const p=pick([8,10,12,15,20]),W=pick([100,200,300,400]),q=pick([4,5,6,8,10].filter(z=>z<p));const x=W*p/q-W;if(x!==Math.round(x))return null;
+   return num(`${p}%의 소금물 ${W} g에 물을 넣어 ${q}% 이하의 소금물을 만들려고 한다. 물을 몇 g 이상 넣어야 하는지 구하시오.`,[Qi(x)],`넣는 물의 양을 x g이라 하면 소금의 양은 변하지 않으므로 ⟦${p}|100⟧ × ${W} ≤ ⟦${q}|100⟧ × (${W} + x)이다. 이를 풀면 x ≥ ${x}이다.`,{kind:"y27_salt",ck:{lim:{f:`${p} × ${W} ≤ ${q} × (${W} + x)`,ans:x,dir:"min"}}})}
+  if(t===1){const p=pick([4,5,6,8]),W=pick([200,300,400,500]),q=pick([8,10,12,15].filter(z=>z>p));const x=W-W*p/q;if(x!==Math.round(x))return null;
+   return num(`${p}%의 소금물 ${W} g에서 물을 증발시켜 ${q}% 이상의 소금물을 만들려고 한다. 물을 몇 g 이상 증발시켜야 하는지 구하시오.`,[Qi(x)],`증발시키는 물의 양을 x g이라 하면 소금의 양은 변하지 않으므로 ⟦${p}|100⟧ × ${W} ≥ ⟦${q}|100⟧ × (${W} − x)이다. 이를 풀면 x ≥ ${x}이다.`,{kind:"y27_salt",ck:{lim:{f:`${p} × ${W} ≥ ${q} × (${W} − x)`,ans:x,dir:"min"}}})}
+  const p=pick([3,4,5]),q=pick([8,9,10,12]),r=R(p+1,q-1),W=pick([100,200,300]);const x=W*(r-p)/(q-r);if(x!==Math.round(x))return null;
+  return num(`${p}%의 소금물 ${W} g과 ${q}%의 소금물을 섞어서 ${r}% 이상의 소금물을 만들려고 한다. ${q}%의 소금물을 몇 g 이상 섞어야 하는지 구하시오.`,[Qi(x)],`${q}%의 소금물을 x g 섞는다고 하면 ⟦${p}|100⟧ × ${W} + ⟦${q}|100⟧ × x ≥ ⟦${r}|100⟧ × (${W} + x)이다. 이를 풀면 x ≥ ${x}이다.`,{kind:"y27_salt",ck:{lim:{f:`${p} × ${W} + ${q}x ≥ ${r} × (${W} + x)`,ans:x,dir:"min"}}})}),
+ /* 나이 */
+ _nn(()=>{const c=R(3,12),m=R(28,45),k=pick([2,3]);if(m<=k*c)return null;let n=0;while(!(m+n<k*(c+n)))n++;if(n<1||n>40)return null;
+  return num(`현재 아이는 ${c}살이고 엄마는 ${m}살이다. 엄마의 나이가 아이 나이의 ${k}배보다 적어지는 것은 몇 년 후부터인지 구하시오.`,[Qi(n)],`x년 후 엄마는 (${m} + x)살, 아이는 (${c} + x)살이므로 ${m} + x < ${k}(${c} + x)이다. 이를 풀면 x > ${_n27(Q(m-k*c,k-1))}이므로 ${n}년 후부터이다.`,{kind:"y27_age",ck:{bf:{f:`${m} + x < ${k} × (${c} + x)`,first:n}}})})
+);
+GM27.상.push(
+ /* 복사 요금 */
+ _nn(()=>{const base=R(10,30)*100,inc=R(50,150),add=pick([10,20]);const lo=pick([12,13,14,15,16,17]),hi=lo+1;const ok=[];for(let n=inc+1;n<2000;n++){const cost=base+(n-inc)*add;if(cost>=lo*n&&cost<=hi*n)ok.push(n)}if(ok.length<2)return null;const ask=pick(["min","max","cnt"]);
+  const val=ask==="min"?ok[0]:ask==="max"?ok[ok.length-1]:ok.length;const tail=ask==="min"?"최소 몇 장을 복사해야 하는지 구하시오.":ask==="max"?"최대 몇 장까지 복사할 수 있는지 구하시오.":"가능한 복사 장수는 모두 몇 가지인지 구하시오.";
+  return num(`어느 복사점에서는 기본 요금 ${base}원을 내면 ${inc}장까지 복사할 수 있고, ${inc}장을 넘으면 한 장마다 ${add}원씩 더 받는다. ${inc}장보다 많이 복사할 때, 한 장당 평균 가격이 ${lo}원 이상 ${hi}원 이하가 되게 하려면 ${tail}`,[Qi(val)],`x장(x > ${inc}) 복사하면 요금은 ${base} + ${add}(x − ${inc})원이다. ${lo}x ≤ ${base} + ${add}(x − ${inc}) ≤ ${hi}x를 풀면 x는 ${ok[0]} 이상 ${ok[ok.length-1]} 이하의 자연수이다.`,{kind:"y27_copy",ck:{copy:{base,inc,add,lo,hi,ask}}})}),
+ /* 나누어 주기(과부족) */
+ _nn(()=>{const a=R(3,6),rem=R(3,12),b=a+1,miss=R(1,3);const t=R(0,1);const ok=[];for(let n=1;n<200;n++){const N=a*n+rem;if(t===0){const last=N-b*(n-1);if(last>=1&&last<b)ok.push([n,N])}else{const full=n-miss-1;if(full<0)continue;const last=N-b*full;if(last>=1&&last<=b)ok.push([n,N])}}if(ok.length<2)return null;
+  if(t===0){const ask=pick(["maxN","minN"]);const v=ask==="maxN"?Math.max(...ok.map(z=>z[1])):Math.min(...ok.map(z=>z[1]));return num(`학생들에게 공책을 나누어 주는데, 한 사람에게 ${a}권씩 주면 ${rem}권이 남고, ${b}권씩 주면 마지막 한 사람은 1권 이상 ${b}권 미만을 받는다. 공책은 ${ask==="maxN"?"최대":"최소"} 몇 권인지 구하시오.`,[Qi(v)],`학생 수를 x명이라 하면 공책은 (${a}x + ${rem})권이다. (x − 1)명이 ${b}권씩 받고 남은 공책이 1권 이상 ${b}권 미만이므로 1 ≤ ${a}x + ${rem} − ${b}(x − 1) < ${b}이다. 이를 만족하는 자연수 x는 ${ok.map(z=>z[0]).join(", ")}이므로 공책은 ${ask==="maxN"?"최대":"최소"} ${v}권이다.`,{kind:"y27_share",ck:{share:{t,a,rem,b,miss,ask}}})}
+  const Ns=ok.map(z=>z[1]);const v=Math.max(...Ns)-Math.min(...Ns);
+  return num(`학생들에게 귤을 나누어 주는데, 한 학생에게 ${a}개씩 주면 ${rem}개가 남고, ${b}개씩 주면 ${miss}명이 하나도 받지 못한다. 귤의 개수가 될 수 있는 가장 큰 수와 가장 작은 수의 차를 구하시오. (단, ${b}개씩 줄 때 마지막으로 받는 학생은 1개 이상 ${b}개 이하를 받는다.)`,[Qi(v)],`학생 수를 x명이라 하면 귤은 (${a}x + ${rem})개이다. ${b}개씩 줄 때 (x − ${miss+1})명은 ${b}개씩 받고 한 명은 1개 이상 ${b}개 이하를 받으므로 1 ≤ ${a}x + ${rem} − ${b}(x − ${miss+1}) ≤ ${b}이다. 가능한 귤의 개수는 ${Ns.join(", ")}이므로 차는 ${v}이다.`,{kind:"y27_share",ck:{share:{t,a,rem,b,miss,ask:"diff"}}})}),
+ /* 연속하는 수 */
+ _nn(()=>{const t=pick(["홀수","짝수","자연수"]);const k=pick([3,3,4]);const step=t==="자연수"?1:2;const lo=R(15,60),hi=lo+R(4,10);const ok=[];for(let s=1;s<200;s++){if(t==="홀수"&&s%2===0||t==="짝수"&&s%2)continue;const sum=k*s+step*k*(k-1)/2;if(sum>lo&&sum<hi)ok.push(s)}if(ok.length!==1)return null;const s=ok[0];const L=Array.from({length:k},(_,i)=>s+step*i);
+  const ask=k===3?pick(["가운데 수","가장 큰 수"]):pick(["가장 작은 수","가장 큰 수"]);const val=ask==="가운데 수"?L[1]:ask==="가장 큰 수"?L[k-1]:L[0];const cst=step*k*(k-1)/2;
+  return num(`연속하는 ${k}개의 ${t}가 있다. 이 ${k}개의 수의 합은 ${lo}보다 크고 ${hi}보다 작다. 이 중 ${ask}를 구하시오.`,[Qi(val)],`가장 작은 수를 x라 하면 ${k}개의 수의 합은 ${k}x + ${cst}이므로 ${lo} < ${k}x + ${cst} < ${hi}이다. 이를 풀면 ${_n27(Q(lo-cst,k))} < x < ${_n27(Q(hi-cst,k))}이고, 이 범위의 ${t}는 ${s}뿐이다. 따라서 ${k}개의 수는 ${L.join(", ")}이고 ${ask}는 ${val}이다.`,{kind:"y27_consec",ck:{consec:{t,k,lo,hi,ask}}})}),
+ /* 기약분수 조건 */
+ _nn(()=>{const p=R(1,3),q=R(p+1,6);if(gcdI(p,q)!==1)return null;const add=R(1,4),c=R(1,5);const ok=[];for(let k=1;k<60;k++){const n0=p*k,d0=q*k-add;if(d0<=0||gcdI(n0,d0)!==1)continue;const v=(n0+c)/d0;if(v>1&&v<2)ok.push([n0,d0,k])}if(ok.length!==1)return null;const [n0,d0,k0]=ok[0];
+  const pk=p===1?"k":p+"k";
+  return num(`어떤 기약분수의 분모에 ${_jo26(String(add),"을를")} 더하면 ${_jo26(`⟦${p}|${q}⟧`,"과와")} 같아지고, 분자에 ${_jo26(String(c),"을를")} 더하면 1보다 크고 2보다 작아진다. 이 기약분수의 분자와 분모의 합을 구하시오.`,[Qi(n0+d0)],`분모에 ${_jo26(String(add),"을를")} 더한 분수가 ⟦${p}|${q}⟧이므로 기약분수를 ⟦${pk}|${q}k − ${add}⟧ (k는 자연수)로 놓을 수 있다. 1 < ⟦${pk} + ${c}|${q}k − ${add}⟧ < 2를 만족하고 기약분수가 되는 k는 ${k0}뿐이므로 기약분수는 ⟦${n0}|${d0}⟧이다. 따라서 합은 ${n0+d0}이다.`,{kind:"y27_frac",ck:{fr:{p,q,add,c}}})})
+);
+
 for(const G of[GC,GD,GE,GF,GH,GI,GJ,GK,GL,GM,GN,GO,GP,GQ,GR,GS,GT,GU,GW,GX,GY,GZ1,GZ2,GZ3,GZ4,G27,G28,G29,G30,G31,G32,G33,G34,G35,G36,G38])for(const l in G)G[l]=G[l].map(g=>()=>{for(let i=0;i<2000;i++){const x=g();if(x)return x}throw new Error("gen")});
 /* 소단원별 문제 생성 */
 const U={
@@ -4986,6 +5235,7 @@ const U={
 /* 중2 이상 단원(add25~): 생성기 묶음이 빌드에 들어 있을 때만 연결 */
 if(typeof GM21!=="undefined")U.m201=lv=>pick(GM21[lv])();
 if(typeof GM22!=="undefined"){U.m202=lv=>pick(GM22[lv])();U.m203=lv=>pick(GM23[lv])();U.m204=lv=>pick(GM24[lv])()}
+if(typeof GM25!=="undefined"){U.m205=lv=>pick(GM25[lv])();U.m206=lv=>pick(GM26[lv])();U.m207=lv=>pick(GM27[lv])()}
 /* ───── 답안 형식 통일: 객관식(mc/ox/box) 또는 숫자 한 개만 ───── */
 const normQ=x=>{
   const fin=(o,x)=>{if(x.fig)o.fig=x.fig;o.kind=x.kind;o.conv=1;return o};
@@ -5044,7 +5294,7 @@ const TREE={"중2-1":{
   "[1] 유리수와 순환소수":[["m201","01. 유리수와 순환소수",1]],
   "[2] 식의 계산":[["m202","01. 지수법칙",1],["m203","02. 단항식의 계산",1],["m204","03. 다항식의 계산",1]]},
  "Ⅱ 부등식과 연립방정식":{
-  "[1] 일차부등식":[["m205","01. 부등식의 해와 그 성질",0],["m206","02. 일차부등식의 풀이",0],["m207","03. 일차부등식의 활용",0]],
+  "[1] 일차부등식":[["m205","01. 부등식의 해와 그 성질",1],["m206","02. 일차부등식의 풀이",1],["m207","03. 일차부등식의 활용",1]],
   "[2] 연립일차방정식":[["m208","01. 미지수가 2개인 연립일차방정식",0],["m209","02. 연립방정식의 풀이",0],["m210","03. 연립방정식의 활용",0]]},
  "Ⅲ 일차함수":{
   "[1] 일차함수와 그 그래프":[["m211","01. 함수",0],["m212","02. 일차함수와 그 그래프",0],["m213","03. 일차함수의 그래프의 성질과 식",0],["m214","04. 일차함수의 활용",0]],
