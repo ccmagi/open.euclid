@@ -80,6 +80,9 @@ legend{padding:0 6px;font-size:.86rem;color:var(--muted)}
 .all.off{opacity:.5;cursor:not-allowed}
 .all input{accent-color:var(--pen);margin:0}
 .ucs{display:flex;flex-wrap:wrap;gap:6px}
+.mdt{margin:6px 2px -4px;font-size:.92rem;font-weight:800;color:var(--ink)}
+.mdt:first-child{margin-top:0}
+.uc small{margin-left:6px;font-size:.74rem;font-weight:600;opacity:.6;align-self:center}
 .uc{position:relative;display:inline-flex;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--paper);cursor:pointer;font-weight:600;font-size:.92rem;line-height:1.4;transition:background .15s,border-color .15s}
 .uc:hover{border-color:var(--pen-soft)}
 .uc input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
@@ -1161,6 +1164,7 @@ const req=p=>{const n=p.replace(/^.*\//,"");if(!M[n]){const m={exports:{}};M[n]=
 return{QRCode:req("index"),L:req("QRErrorCorrectLevel").M}})();
 const SEM2=new Set(["u15","u16","u17","u18","u19","u20","u21","u22","u23","u24","u25","u26","u27","u28","u29","u30","u31","u32","u33","u34","u35","u36","u38"]);const GV="3",LVK=["하","중","상"];
 function seedRng(s){let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+seedRng(20261203); /* 불러올 때 유형을 옮기는 표본 추출(move9 등)도 항상 같게: 같은 링크 → 같은 문제 */
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=a=>a[R(0,a.length-1)];
 const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -2613,6 +2617,19 @@ const GT={
 ]};
 /* 확인용 정리: 위치 규칙 점검 */
 
+/* 이름(kind)이 없는 기본 유형에 배열 위치로 이름을 붙인다(소단원 분류용). 기본 생성기만 대상이라 위치가 바뀌지 않는다 */
+/* 정수·유리수 계산(GE, GF)의 "expr" 유형은 식 모양으로 세분한다 */
+const exprTag=s=>{const ops=(s.match(/ [+−×÷] /g)||[]).map(t=>t.trim()),has=o=>ops.includes(o);
+  if(/[²³⁴⁵⁶⁷⁸⁹]/.test(s))return has("÷")?"mix":"pow";
+  if(has("×")&&has("+"))return"distrib";
+  if(has("×")&&has("÷"))return"muldiv";
+  if(has("×"))return ops.length>1?"mul3":"mul2";
+  if(has("÷"))return /⟦/.test(s)?"divrecip":"div2";
+  if(!/^\(/.test(s))return"omit";
+  if(ops.length>1)return"addsub";
+  if(has("−"))return"sub";
+  const sg=s.match(/\(([+−])/g)||[];return sg[0]===sg[1]?"same":"diff"};
+for(const [nm,G] of Object.entries({GA,GB,GC,GD,GE,GF,GH,GI,GJ,GK,GL,GM,GN,GO,GP,GQ,GR,GS,GT}))for(const l in G)G[l]=G[l].map((g,i)=>{const t=nm+l+i,ex=nm==="GE"||nm==="GF";return()=>{const x=g();if(x&&!x.kind)x.kind=t;if(x&&ex&&x.kind==="expr"&&x.expr)x.kind="expr:"+exprTag(x.expr);return x}});
 /* ───── 2학기 Ⅴ 작도와 합동 (u19~u22) ───── */
 const KG="ㄱㄴㄷㄹㅁ";
 const perms=n=>{if(n===1)return[[0]];const o=[];perms(n-1).forEach(p=>{for(let i=0;i<=p.length;i++){const q=p.slice();q.splice(i,0,n-1);o.push(q)}});return o};
@@ -3334,7 +3351,7 @@ for(const [uid,G] of [["u19",GU],["u20",GW],["u21",GX],["u22",GY],["u23",GZ1],["
   for(const l in G)G[l]=G[l].map(g=>()=>{const x=g();if(x&&!x.fig){const f=autoFig(x,uid);if(f)x.fig=f}return x});
 
 /* ───── 상 단계 상향: 쉬운 상 → 중, 새 상 유형(그림 포함) ───── */
-const kindOf9=g=>{for(let i=0;i<60;i++){try{const x=g();if(x)return x.kind||"?"}catch(e){}}return null};
+const kindOf9=g=>{for(let i=0;i<60;i++){try{const x=g();if(x)return(x.kind||"?").replace(/^expr:.*/,"expr")}catch(e){}}return null};
 const move9=(G,kinds)=>{const keep=[];for(const g of G.상){const k=kindOf9(g);if(kinds.includes(k))G.중.push(g);else keep.push(g)}G.상=keep};
 const ex9=(p,q)=>{const a=p===1?"x":p+"x";return q===0?`(${a})°`:q>0?`(${a} + ${q})°`:`(${a} − ${-q})°`};
 const exn9=(p,q)=>{const a=p===1?"x":p+"x";return q===0?a:q>0?`${a} + ${q}`:`${a} − ${-q}`};
@@ -4465,13 +4482,16 @@ const cl=s=>typeof s==="string"?s.replace(/⟦([^|⟧]+)\|1⟧/g,"$1").replace(/
 const cleanQ=y=>{if(!y)return y;y.q=cl(y.q);if(y.e)y.e=cl(y.e);if(y.opts){y.opts=y.opts.map(cl);if(y.t==="mc"&&new Set(y.opts).size!==y.opts.length)return null}return y};
 for(const k of Object.keys(U)){const f=U[k];U[k]=lv=>{for(let i=0;i<500;i++){const y=cleanQ(normQ(f(lv)));if(y)return y}throw new Error("norm")}}
 
+/* 자동 생성: tools/mksubs.js (data/submap.json에서). 직접 고치지 말 것 */
+const TOCS={"u01":[["a","소수와 합성수",{"하":["GA하0","GA하1","GA하2","GA하3","GA하4"],"중":["GA중0","GA중1","GA중2","GA중3","GA중4","GA중5","eratos","multi"],"상":["GA상1","GA상2","GA상3","GA상4","GA상6","GA상7","GA상8"]}],["b","거듭제곱 표현",{"하":["GB하0","GB하5","GB하6","GB하7"],"중":["GB중2"],"상":[]}],["c","소인수분해 방법",{"하":["GB하1","GB하2","GB하3","GB하4"],"중":["GB중0","GB중1","GB중3","GB중4","GB중5","GB중6","facexp"],"상":["GB상1","GB상3","GB상4","fac0","factk"]}],["d","약수와 약수의 개수",{"하":["divs"],"중":["GB중10","a","dc3","dlist","dfac","oddyak"],"상":["divmult","GB상5","dexp","smallD","GB상2","dcount","d6","GA상0","GA상5"]}],["e","제곱인 수 만들기",{"하":[],"중":[],"상":["sq","GB상0","sqsum"]}],["f","약수와 배수(복습)",{"하":["multcnt","yakbae","multmax"],"중":["dig4","digdiv","multnot"],"상":["dig59"]}]],"u02":[["a","공약수와 최대공약수",{"하":["GC하0","GC하2","cds"],"중":["GC중0","cdiv","cdg","gcd3","reduce"],"상":[]}],["b","서로소",{"하":["GC하3","GC하5"],"중":["coprimecnt"],"상":["irredcnt"]}],["c","공배수와 최소공배수",{"하":["GC하1","GC하7"],"중":["GC중1","GC중2","GC중3","m3","cmmax","commonden"],"상":["GC상2","GC상4"]}],["d","소인수분해를 이용한 최대공약수·최소공배수",{"하":["pfmc"],"중":["pfmc","GC중4"],"상":["lcmunk"]}],["e","최대공약수와 최소공배수의 관계",{"하":[],"중":["GC중7","ratio","multi"],"상":["GC상3","ratioL","gcdlcmsum","glpairs","gcdsum"]}],["f","최대공약수의 활용",{"하":[],"중":["tile","cube","rem","share"],"상":["distrib","remshort","posts"]}],["g","최소공배수의 활용",{"하":[],"중":["brick2","gear","bus"],"상":["gear3","brick3","bus3","rem3","remsame2","minthree","fracmul"]}]],"u03":[["a","양수와 음수",{"하":["ctxsign","opp","GD하1"],"중":[],"상":[]}],["b","정수와 유리수 체계",{"하":["GD하0","GD하2"],"중":["classcnt","nonint","multi"],"상":[]}],["c","수직선과 절댓값",{"하":["abs","abs2","absmc"],"중":["abscnt2","move","mid","absc","oddabs","absdiff","dist","diffabs","abscnt","absAB","near","nlread","mankum","pm","maxab"],"상":["line6","absxy","midprod","third","symnum","sumMax","abc3"]}],["d","수의 대소 관계",{"하":["GD하5","GD하6"],"중":["absorder","order","cnt-half"],"상":["ord3","orderx","btwn","tri3prod","prodmax"]}],["e","부등호의 사용",{"하":["ineq1","ineq2","range"],"중":["intcond"],"상":["bcount"]}]],"u04":[["a","부호가 같은 수의 덧셈",{"하":["expr:same"],"중":["expr:same"],"상":[]}],["b","부호가 다른 수의 덧셈",{"하":["expr:diff"],"중":["expr:diff"],"상":[]}],["c","덧셈의 계산 법칙",{"하":["GE하3","GE하5"],"중":["multi"],"상":[]}],["d","두 수의 뺄셈",{"하":["expr:sub"],"중":["expr:sub","unk1","wrongop"],"상":[]}],["e","덧셈과 뺄셈의 혼합 계산",{"하":["GE하2"],"중":["expr:addsub","temp","nlprod","quiz","cntAB","unk2"],"상":["altsum","absdiff","wrongrat","pmsum","tri"]}],["f","부호가 생략된 수의 혼합 계산",{"하":["expr:omit"],"중":["expr:omit"],"상":[]}]],"u05":[["a","두 수의 곱셈",{"하":["expr:mul2"],"중":[],"상":[]}],["b","곱셈의 계산 법칙",{"하":["GF하5"],"중":["multi"],"상":[]}],["c","세 수 이상의 곱셈",{"하":["mcprod","GF하2"],"중":["expr:mul3"],"상":["signcase","signmc"]}],["d","거듭제곱의 계산",{"하":[],"중":["expr:pow","powmc","powmix","powchain","powsign","altsum","pm1"],"상":["altsq","altpow"]}],["e","분배법칙",{"하":[],"중":["expr:distrib"],"상":[]}],["f","두 수의 나눗셈",{"하":["expr:div2","recip"],"중":[],"상":[]}],["g","역수를 이용한 나눗셈",{"하":[],"중":["expr:divrecip","wrongmul"],"상":[]}],["h","곱셈과 나눗셈의 혼합 계산",{"하":[],"중":["expr:muldiv","muldivmc"],"상":["xyz","AB"]}],["i","덧셈, 뺄셈, 곱셈, 나눗셈의 혼합 계산",{"하":[],"중":["expr:mix","mix","mix2","newop","newop2","wrongadd"],"상":["newop3","cards","partial","iter","telesc","absop","pq"]}]]};
+
 /* 교과서 목차(중1-1) */
 const TREE={"중1-2":{
  "Ⅳ 기본도형":{
   "[1] 점, 선, 면, 각":[["u15","01. 점, 선, 면",1],["u16","02. 각",1]],
   "[2] 위치 관계":[["u17","01. 점, 직선, 평면의 위치 관계",1],["u18","02. 평행선의 성질",1]]},
   "Ⅴ 작도와 합동":{"[1] 작도":[["u19","01. 간단한 도형의 작도",1],["u20","02. 삼각형의 작도",1]],"[2] 삼각형의 합동":[["u21","01. 도형의 합동",1],["u22","02. 삼각형의 합동 조건",1]]},
-  "Ⅵ 평면도형의 성질":{"[1] 다각형":[["u23","01. 다각형",1],["u24","02. 다각형의 외각",1]],"[2] 원과 부채꼴":[["u25","01. 원과 부채꼴",1],["u26","02. 부채꼴의 호의 길이와 넓이",1]],"[3] 원과 직선":[["u38","01. 원과 직선의 위치 관계",1]]},
+  "Ⅵ 평면도형의 성질":{"[1] 다각형":[["u23","01. 다각형",1],["u24","02. 다각형의 외각",1]],"[2] 원과 부채꼴":[["u25","01. 원과 부채꼴",1],["u26","02. 부채꼴의 호의 길이와 넓이",1]]},
   "Ⅶ 입체도형의 성질":{"[1] 다면체와 회전체":[["u27","01. 다면체",1],["u28","02. 정다면체",1],["u29","03. 회전체",1]],"[2] 입체도형의 겉넓이와 부피":[["u30","01. 기둥의 겉넓이와 부피",1],["u31","02. 뿔의 겉넓이와 부피",1],["u32","03. 구의 겉넓이와 부피",1]]},
   "Ⅷ 자료의 정리와 해석":{"[1] 대푯값":[["u33","01. 대푯값과 줄기와 잎 그림",1]],"[2] 도수분포표와 그래프":[["u34","01. 도수분포표",1],["u35","02. 히스토그램과 도수분포다각형",1],["u36","03. 상대도수",1]]}},
 "중1-1":{
@@ -4485,12 +4505,19 @@ const TREE={"중1-2":{
   "[1] 좌표와 그래프":[["u11","01. 순서쌍과 좌표",1],["u12","02. 그래프와 그 해석",1]],
   "[2] 정비례와 반비례":[["u13","01. 정비례",1],["u14","02. 반비례",1]]}}};
 const UNAME={},UMID={};Object.values(TREE).forEach(g=>Object.values(g).forEach(m=>Object.entries(m).forEach(([md,us])=>us.forEach(u=>{UNAME[u[0]]=u[1];UMID[u[0]]=md}))));
+if(!UNAME.u38){UNAME.u38="원과 직선의 위치 관계";UMID.u38="원과 직선"} /* 목차에서 뺐지만 예전 링크는 열린다 */
+/* 목차 소단원(TOCS: tools/mksubs.js가 만든 표). 소단원 id = 단원 id + 글자(u01a…). 그 소단원 유형이 나올 때까지 단원 생성기를 돌린다 */
+const SUBI={};
+for(const u in TOCS)TOCS[u].forEach(([c,nm,K])=>{const id=u+c;SUBI[id]={u,K};UNAME[id]=nm;UMID[id]=UMID[u];
+  U[id]=lv=>{const S=K[lv]||[];if(!S.length)throw new Error("nolv");for(let i=0;i<4000;i++){const x=U[u](lv);if(S.includes(x.kind))return x}throw new Error("sub")}});
+const hasLv=(id,lv)=>!SUBI[id]||SUBI[id].K[lv].length>0;
+let MISS=[];
 
-function make1(lv,ids,n){const k=ids.length,out=[];
+function make1(lv,ids,n){ids=ids.filter(id=>hasLv(id,lv));if(!ids.length){MISS.push(lv);return[]}const k=ids.length,out=[];
   ids.forEach((id,i)=>{const cnt=Math.floor(n/k)+(i<n%k?1:0),seen=new Set();let t=0,c=0;
     while(c<cnt&&t++<600){const q=U[id](lv);q.u=id;const key=q.q+(q.fig||"")+(q.opts?[...q.opts].sort().join("|"):"");if(!seen.has(key)){seen.add(key);out.push(q);c++}}});
   return out}
-function make(cn,ids){const out=[];cn.forEach((n,i)=>{if(n>0)out.push(...make1(LVK[i],ids,n))});return out}
+function make(cn,ids){const out=[];MISS=[];cn.forEach((n,i)=>{if(n>0)out.push(...make1(LVK[i],ids,n))});return out}
 
 const $=id=>document.getElementById(id);
 let cur=[],cfg=null,stu=false;
@@ -4518,11 +4545,17 @@ function buildTree(){
     const r1=Object.values(mids).some(us=>us.some(u=>u[2]));
     h+=`<button type="button" class="majb k${(off+i)%6}" data-i="${i}" aria-pressed="false"${r1?"":" disabled"}>${esc(mj)}<em></em></button>`;
     ps+=`<div class="pane k${(off+i)%6}" data-i="${i}" hidden>`;
+    const chip=(id,nm,rd,note="")=>`<label class="uc${rd?"":" off"}"><input type="checkbox" data-lv="unit" value="${id}"${rd?"":" disabled"}><span>${esc(nm.replace(/^\d+\.\s*/,""))}${rd?note:" (준비 중)"}</span></label>`;
+    const grp=(title,inner,r2)=>`<div class="grp"><div class="midh"><span>${esc(title)}</span><label class="all${r2?"":" off"}"><input type="checkbox" data-lv="mid"${r2?"":" disabled"}>전체</label></div><div class="ucs">${inner}</div></div>`;
     for(const [md,us] of Object.entries(mids)){
+      if(us.some(u=>TOCS[u[0]])){ /* 목차 소단원이 있는 단원: 중단원 제목 아래 단원마다 소단원 버튼 */
+        ps+=`<p class="mdt">${esc(md)}</p>`;
+        for(const [id,nm,rd] of us){const S=TOCS[id];
+          if(!S){ps+=grp(nm.replace(/^\d+\.\s*/,""),chip(id,"전체 문제",rd),rd);continue}
+          ps+=grp(nm.replace(/^\d+\.\s*/,""),S.map(([c,snm,K])=>{const lv=LVK.filter(l=>K[l].length);return chip(id+c,snm,rd&&lv.length>0,lv.length<3?`<small>${lv.join("·")}</small>`:"")}).join(""),rd)}
+        continue}
       const r2=us.some(u=>u[2]);
-      ps+=`<div class="grp"><div class="midh"><span>${esc(md)}</span><label class="all${r2?"":" off"}"><input type="checkbox" data-lv="mid"${r2?"":" disabled"}>전체</label></div><div class="ucs">`
-        +us.map(([id,nm,rd])=>`<label class="uc${rd?"":" off"}"><input type="checkbox" data-lv="unit" value="${id}"${rd?"":" disabled"}><span>${esc(nm.replace(/^\d+\.\s*/,""))}${rd?"":" (준비 중)"}</span></label>`).join("")
-        +`</div></div>`}
+      ps+=grp(md,us.map(([id,nm,rd])=>chip(id,nm,rd)).join(""),r2)}
     ps+=`</div>`});
   un.innerHTML=h+`</div>`+ps;
   const first=[...un.querySelectorAll(".majb")].find(b=>!b.disabled);showMj(first?+first.dataset.i:0);syncUp()}
@@ -4548,8 +4581,10 @@ function render(){
 function build(c){
   seedRng(c.s);cfg=c;
   $("ttl").textContent=[...new Set(c.ids.map(i=>UMID[i]))].join(" · ");
-  $("subt").textContent=`${SEM2.has(c.ids[0])?"중1-2":"중1-1"} · ${c.ids.map(i=>UNAME[i]).join(", ")} · ${c.cn.map((n,i)=>n?LVK[i]+" "+n:"").filter(Boolean).join(" · ")} · 총 ${c.cn.reduce((a,b)=>a+b,0)}문제`;
-  cur=make(c.cn,c.ids);render()}
+  cur=make(c.cn,c.ids);
+  $("subt").textContent=`${SEM2.has(c.ids[0].slice(0,3))?"중1-2":"중1-1"} · ${c.ids.map(i=>UNAME[i]).join(", ")} · ${c.cn.map((n,i)=>n&&!MISS.includes(LVK[i])?LVK[i]+" "+n:"").filter(Boolean).join(" · ")} · 총 ${cur.length}문제`;
+  render();
+  if(MISS.length)$("res").textContent=`고른 소단원에는 ${MISS.join(", ")} 문제가 아직 없어서 빠졌어요.`}
 const encCfg=c=>`s=${c.s.toString(36)}&c=${c.cn.join(".")}&u=${c.ids.join(".")}&v=${GV}`;
 function decCfg(h){try{const p=new URLSearchParams(h.replace(/^#/,""));if(!p.has("s"))return null;
   const s=parseInt(p.get("s"),36),ids=(p.get("u")||"").split(".").filter(i=>U[i]);let cn;
@@ -4575,7 +4610,9 @@ $("gen").onclick=()=>{
   const ids=[...un.querySelectorAll('input[data-lv="unit"]:checked')].map(e=>e.value);
   if(!ids.length){$("res").textContent="준비된 소단원을 하나 이상 골라 주세요.";return}
   if(tot<1||tot>60){$("res").textContent="난이도별 문제 수를 합쳐서 1~60문제로 정해 주세요.";return}
-  build({s:crypto.getRandomValues(new Uint32Array(1))[0],cn,ids});showShare();
+  build({s:crypto.getRandomValues(new Uint32Array(1))[0],cn,ids});
+  if(!cur.length){$("share").hidden=true;$("res").textContent=`고른 소단원에는 ${MISS.join(", ")} 문제가 아직 없어요. 다른 난이도에 문제 수를 넣어 주세요.`;return}
+  showShare();
 };
 function grade(){
   if(!cur.length||$("sheet").classList.contains("show")&&stu&&$("sub2").disabled)return;let s=0;const bad=[];
