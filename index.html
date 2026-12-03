@@ -5199,6 +5199,93 @@ GM27.상.push(
 {const o={하:[...GM26.하],중:[...GM26.중],상:[...GM26.상]};
  GM26.하=[...o.하,o.중[0],o.중[2],o.중[3]];GM26.중=[o.중[1],o.상[1]];GM26.상=[o.상[0],o.상[2],o.상[3],o.상[4]]}
 
+/* ───── add28: 중2-1 일차부등식 추가 유형 (2026-12-04) ─────
+   자료 분류(소넷)에서 사이트에 없던 유형. 집합·절댓값(교육과정 밖), 두 부등식을 함께 푸는 것(연립부등식), 수직선 그림은 뺐다.
+   검산용 o.ck28 → tools/r28.js. add27.js 뒤에 붙어야 한다(GM25~27에 push). */
+const _t28=(a,v="x")=>a===1?v:a===-1?MN+v:_z27(a)+v;
+const _pm28=n=>n<0?` − ${-n}`:n?` + ${n}`:"";
+/* 한글 낱말 뒤 조사: 마지막 글자에 받침이 있으면 앞의 것 */
+const _jk28=(w,pr)=>{const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?pr[0]:pr[1])};
+const _l28=(a,b)=>_t28(a)+_pm28(b);
+
+/* ═ m205 ═ */
+GM25.상.push(
+ /* 두 문자의 범위 → xy, x/y */
+ _nn(()=>{const x1=-R(2,5)*2,x2=x1+pick([2,4]);if(x2>0)return null;const y1=R(1,3),y2=y1+R(1,3);
+  const P=[x1*y1,x1*y2,x2*y1,x2*y2],D=[Q(x1,y1),Q(x1,y2),Q(x2,y1),Q(x2,y2)];const m=Math.min(...P);const M=D.reduce((a,b)=>a[0]*b[1]>b[0]*a[1]?a:b);const ans=qadd(Qi(m),M);
+  if(x2===0)return null;
+  return num(`${_z27(x1)} ≤ x ≤ ${_z27(x2)}, ${y1} ≤ y ≤ ${y2}일 때, xy의 최솟값을 m, ⟦x|y⟧의 최댓값을 M이라 하자. m + M의 값을 구하시오.`,[ans],
+  `x는 음수, y는 양수이므로 xy는 음수이다. xy의 최솟값은 m = ${_z27(x1)} × ${y2} = ${_z27(m)}이고, ⟦x|y⟧의 최댓값은 0에 가장 가까운 값인 M = ${_n27(M)}이다. 따라서 m + M = ${_n27(ans)}이다.`,{kind:"y28_xy",ck28:{x1,x2,y1,y2}})}),
+ /* 관계식과 x의 범위 → 다른 식의 범위 */
+ _nn(()=>{const p=pick([2,3,-2,-3]),k=R(-5,7),r=pick([2,3,4]),x1=R(-3,2),x2=x1+R(2,4);const coef=r+p;if(!coef||!k)return null;
+  const f=x=>coef*x-k;const lo=Math.min(f(x1),f(x2)),hi=Math.max(f(x1),f(x2));
+  return num(`${_t28(p)} + y = ${_z27(k)}이고 ${_z27(x1)} ≤ x ≤ ${_z27(x2)}일 때, ${r}x − y의 최댓값과 최솟값의 합을 구하시오.`,[Qi(lo+hi)],
+  `y = ${_z27(k)} ${p>0?"−":"+"} ${Math.abs(p)}x를 대입하면 ${r}x − y = ${_l28(coef,-k)}이다. ${_z27(x1)} ≤ x ≤ ${_z27(x2)}이므로 최솟값은 ${_z27(lo)}, 최댓값은 ${_z27(hi)}이다. 따라서 합은 ${_z27(lo+hi)}이다.`,{kind:"y28_rel",ck28:{p,k,r,x1,x2}})})
+);
+
+/* ═ m206 ═ */
+GM26.하.push(
+ /* 해가 주어진 것과 같은 부등식 찾기 */
+ _nn(()=>{const k=R(-5,5);if(!k)return null;const op=_ops27();const F=_FL27[op];
+  const make=(kk,o)=>{const a=pick([2,3,4,-2,-3]),c=pick([1,-1,5,-4].filter(v=>v!==a));const A=a-c,b=R(-6,6),d=b+A*kk;const sh_=A>0?o:_FL27[o];if(!b&&!d)return null;
+   return`${_l28(a,b)} ${sh_} ${_l28(c,d)}`};
+  const right=make(k,op);if(!right)return null;const W=[];for(const [kk,o] of sh([[k,F],[-k,op],[k+1,op],[k-1,op],[-k,F],[k+2,op],[k,_ST27[op]]])){const w=make(kk,o);if(w&&!W.includes(w))W.push(w);if(W.length===4)break}if(W.length<4)return null;
+  return mcFrom(`다음 부등식 중 해가 x ${op} ${_z27(k)}인 것은?`,right,W,`각 부등식에서 x가 있는 항은 좌변, 상수항은 우변으로 모아 푼다. 음수로 나눌 때는 부등호의 방향이 바뀐다. 해가 x ${op} ${_z27(k)}인 것은 ${right}이다.`,{kind:"y28_eqv",ck:{sol:{ineq:`x ${op} ${_z27(k)}`}}})})
+);
+GM26.중.push(
+ /* 해가 없을 / 모든 수가 되는 상수 a */
+ _nn(()=>{const c=pick([2,3,4,5,6,-2,-3,-4]),b=R(-8,8),d=R(-8,8);const op=_ops27();if(b===d||!b||!d)return null;const all=_cmp27(op,b,d);
+  const L=`${_l28(c,b)} ${op} ax${_pm28(d)}`;
+  return num(`x에 대한 부등식 ${L}의 해가 ${all?"모든 수가 되도록":"없도록"} 하는 상수 a의 값을 구하시오.`,[Qi(c)],
+  `x의 항을 모으면 (${_z27(c)} − a)x ${op} ${_z27(d-b)}이다. ${all?"해가 모든 수이려면":"해가 없으려면"} x의 계수가 0이어야 하므로 a = ${_z27(c)}이다. 이때 0 ${op} ${_z27(d-b)}이므로 부등식은 항상 ${all?"참":"거짓"}이다.`,{kind:"y28_none",sub:all?"해가 모든 수":"해가 없다",ck28:{c,b,d,op,all}})})
+);
+
+/* ═ m207 ═ */
+GM27.하.push(
+ /* 어떤 자연수 */
+ _nn(()=>{const m=R(3,6),s=R(2,12),n=R(1,m-2),t=R(2,20);const max=Math.ceil((s+t)/(m-n))-1;if(max<3||max>30)return null;const kind=R(0,1);
+  const R_=n===1?"그 수에":`그 수의 ${n}배에`;
+  return num(`어떤 자연수의 ${m}배에서 ${_jo26(String(s),"을를")} 뺀 수는 ${R_} ${_jo26(String(t),"을를")} 더한 수보다 작다. 이를 만족하는 ${kind?"자연수 중 가장 큰 수를":"자연수의 개수를"} 구하시오.`,[Qi(max)],
+  `어떤 자연수를 x라 하면 ${m}x − ${s} < ${n===1?"":n}x + ${t}이다. 이를 풀면 x < ${_n27(Q(s+t,m-n))}이므로 만족하는 자연수는 1부터 ${max}까지이다. 따라서 ${max}${kind?"":"개"}이다.`,{kind:"y28_num",ck28:{m,s,n,t,kind}})}),
+ /* 삼각형이 되는 조건 */
+ _nn(()=>{const a=R(1,5),b=a+R(2,7);const min=b-a+1;
+  return num(`세 변의 길이가 x cm, (x + ${a}) cm, (x + ${b}) cm인 삼각형을 만들려고 한다. x의 값이 될 수 있는 가장 작은 자연수를 구하시오.`,[Qi(min)],
+  `가장 긴 변의 길이는 나머지 두 변의 길이의 합보다 작아야 하므로 x + ${b} < x + (x + ${a})이다. 이를 풀면 x > ${b-a}이므로 가장 작은 자연수는 ${min}이다.`,{kind:"y28_tri",ck28:{a,b}})}),
+ /* 넓이 조건 */
+ _nn(()=>{const t=R(0,1);const b=R(3,9)*2,u=R(2,6)*2,S=R(5,20)*10;
+  if(t===0){const h=Math.ceil(2*S/b);return num(`밑변의 길이가 ${b} cm인 삼각형의 넓이가 ${S} cm² 이상이 되게 하려고 한다. 높이는 몇 cm 이상이어야 하는지 구하시오.`,[Q(2*S,b)],`높이를 x cm라 하면 ⟦1|2⟧ × ${b} × x ≥ ${S}이므로 x ≥ ${_n27(Q(2*S,b))}이다.`,{kind:"y28_area",sub:"삼각형",ck28:{t,b,u,S}})}
+  /* 사다리꼴: (u + x) × b / 2 ≥ S */const x=qdiv(Qi(2*S),Qi(b));const v=qsub(x,Qi(u));if(v[0]<=0)return null;
+  return num(`윗변의 길이가 ${u} cm이고 높이가 ${b} cm인 사다리꼴의 넓이가 ${S} cm² 이상이 되게 하려고 한다. 아랫변의 길이는 몇 cm 이상이어야 하는지 구하시오.`,[v],`아랫변의 길이를 x cm라 하면 ⟦1|2⟧ × (${u} + x) × ${b} ≥ ${S}이다. 이를 풀면 x ≥ ${_n27(v)}이다.`,{kind:"y28_area",sub:"사다리꼴",ck28:{t,b,u,S}})})
+);
+GM27.중.push(
+ /* 두 종류를 합해 정해진 개수 */
+ _nn(()=>{const [A,B_,ua]=pick([["아이스크림","음료수","개"],["장미","백합","송이"],["사과","배","개"],["우표","엽서","장"]]);const p=R(2,6)*100,q=p+R(1,5)*100,N=R(10,30),x=R(3,N-3),T=p*(N-x)+q*x+R(0,q-p-100>0?(q-p)/100-1:0)*100;
+  let max=-1;for(let k=0;k<=N;k++)if(p*(N-k)+q*k<=T)max=k;if(max<2||max>=N)return null;
+  return num(`한 ${ua}에 ${p}원인 ${_jk28(A,"과와")} 한 ${ua}에 ${q}원인 ${_jk28(B_,"을를")} 합하여 ${_jk28(`${N}${ua}`,"을를")} 사려고 한다. 전체 금액이 ${T}원 이하가 되게 할 때, ${_jk28(B_,"은는")} 최대 몇 ${ua}까지 살 수 있는지 구하시오.`,[Qi(max)],
+  `${_jk28(B_,"을를")} x${ua} 산다고 하면 ${A}의 수는 (${N} − x)${ua}이므로 ${q}x + ${p}(${N} − x) ≤ ${T}이다. 이를 풀면 x ≤ ${_n27(Q(T-p*N,q-p))}이므로 최대 ${max}${ua}이다.`,{kind:"y28_two",ck28:{p,q,N,T}})}),
+ /* 정가·할인·이익 */
+ _nn(()=>{const cost=R(4,30)*200,dc=pick([10,20,25,30]),gain=pick([5,10,20,25,40]);const num_=cost*(100+gain),den=100-dc;if(num_%den)return null;const price=num_/den;if(price%10)return null;
+  return num(`원가가 ${cost}원인 물건이 있다. 정가의 ${dc}%를 할인하여 팔아도 원가의 ${gain}% 이상의 이익을 얻으려면 정가를 얼마 이상으로 정해야 하는지 구하시오.`,[Qi(price)],
+  `정가를 x원이라 하면 파는 값은 ⟦${100-dc}|100⟧x원이므로 ⟦${100-dc}|100⟧x − ${cost} ≥ ${cost} × ⟦${gain}|100⟧이다. 이를 풀면 x ≥ ${price}이다.`,{kind:"y28_profit",ck28:{cost,dc,gain}})}),
+ /* 두 요금제 */
+ _nn(()=>{const base=R(8,15)*1000,free=R(2,5)*10,rate=R(2,9)*100,flat=base+R(3,15)*1000;let max=0;for(let h=1;h<=2000;h++)if(base+Math.max(0,h-free)*rate<flat)max=h;if(max<=free||max>300)return null;
+  return num(`어느 인터넷 서비스의 A 요금제는 시간에 관계없이 한 달에 ${flat}원이고, B 요금제는 기본요금 ${base}원에 ${free}시간까지 사용할 수 있고 ${free}시간을 넘으면 1시간마다 ${rate}원이 추가된다. B 요금제가 A 요금제보다 요금이 적게 나오려면 한 달 사용 시간은 최대 몇 시간이어야 하는지 구하시오. (단, 사용 시간은 자연수이다.)`,[Qi(max)],
+  `x시간(x > ${free}) 사용한다고 하면 ${base} + ${rate}(x − ${free}) < ${flat}이다. 이를 풀면 x < ${_n27(Q(flat-base+rate*free,rate))}이므로 최대 ${max}시간이다.`,{kind:"y28_plan",ck28:{base,free,rate,flat}})}),
+ /* 도중에 속력을 바꾸는 이동 */
+ _nn(()=>{const v1=R(3,5),v2=v1+R(2,8),T=R(1,3),d=R(v1*T+1,v2*T-1);if(d<=v1*T||d>=v2*T)return null;const x=Q(v2*(d-v1*T),v2-v1);if(x[1]>2)return null;
+  return num(`${d} km 떨어진 곳까지 가는데 처음에는 시속 ${v1} km로 걷다가 도중에 시속 ${v2} km로 달려서 ${T}시간 이내에 도착하려고 한다. 달려야 하는 거리는 몇 km 이상인지 구하시오.`,[x],
+  `달린 거리를 x km라 하면 걸은 거리는 (${d} − x) km이므로 ⟦${d} − x|${v1}⟧ + ⟦x|${v2}⟧ ≤ ${T}이다. 이를 풀면 x ≥ ${_n27(x)}이다.`,{kind:"y28_mid",ck28:{v1,v2,T,d}})}),
+ /* 왕복에서 올 때 최소 속력 */
+ _nn(()=>{const v1=pick([3,4,5,6,10,12]),D=v1*R(1,4),t1=D/v1,v=pick([2,3,4,5,6,8,10,12,15,20]),t2=Q(D,v),T=qadd(Qi(t1),t2);if(v===v1||T[1]>6)return null;
+  const th=Math.floor(T[0]/T[1]),mm=(T[0]*60/T[1])-th*60;if(!Number.isInteger(mm))return null;const Ts=(th?th+"시간":"")+(mm?(th?" ":"")+mm+"분":"");
+  return num(`${D} km 떨어진 두 지점을 왕복하는데, 갈 때는 시속 ${v1} km로 갔다. 전체 걸리는 시간이 ${_jk28(Ts,"을를")} 넘지 않으려면 올 때는 시속 몇 km 이상으로 가야 하는지 구하시오.`,[Qi(v)],
+  `올 때의 속력을 시속 x km라 하면 ⟦${D}|${v1}⟧ + ⟦${D}|x⟧ ≤ ${_n27(T)}이다. ⟦${D}|x⟧ ≤ ${_n27(t2)}이므로 x ≥ ${v}이다.`,{kind:"y28_back",ck28:{D,v1,T}})}),
+ /* 기본급 + 판매 수당 */
+ _nn(()=>{const base=R(8,20)*10,price=R(5,30)*100,pct=R(2,8),goal=base+R(5,40)*10;const per=price*pct/100;if(!Number.isInteger(per)||!per)return null;const n=Math.ceil((goal-base)/per);if(n<3||n>60)return null;
+  return num(`어느 회사의 판매 사원은 한 달에 기본급 ${base}만 원과 한 대에 ${price}만 원인 제품 판매액의 ${pct}%를 수당으로 받는다. 월급이 ${goal}만 원 이상이 되려면 한 달에 제품을 몇 대 이상 팔아야 하는지 구하시오.`,[Qi(n)],
+  `x대를 판다고 하면 ${base} + ${price} × ⟦${pct}|100⟧ × x ≥ ${goal}, 즉 ${base} + ${per}x ≥ ${goal}이다. 이를 풀면 x ≥ ${_n27(Q(goal-base,per))}이므로 ${n}대 이상 팔아야 한다.`,{kind:"y28_pay",ck28:{base,price,pct,goal}})})
+);
+
 for(const G of[GC,GD,GE,GF,GH,GI,GJ,GK,GL,GM,GN,GO,GP,GQ,GR,GS,GT,GU,GW,GX,GY,GZ1,GZ2,GZ3,GZ4,G27,G28,G29,G30,G31,G32,G33,G34,G35,G36,G38])for(const l in G)G[l]=G[l].map(g=>()=>{for(let i=0;i<2000;i++){const x=g();if(x)return x}throw new Error("gen")});
 /* 소단원별 문제 생성 */
 const U={
