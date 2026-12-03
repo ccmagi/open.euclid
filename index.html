@@ -229,7 +229,8 @@ main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:
     <button type="button" class="chip k3" data-g="중2-2" aria-pressed="false">중2-2<small>준비 중</small></button>
     <button type="button" class="chip k4" data-g="중3-1" aria-pressed="false">중3-1<small>준비 중</small></button>
     <button type="button" class="chip k5" data-g="중3-2" aria-pressed="false">중3-2<small>준비 중</small></button>
-    <button type="button" class="chip" disabled>고1<small>준비 중</small></button>
+    <button type="button" class="chip k0" data-g="공통수학1" aria-pressed="false">고1 공통수학1<small>준비 중</small></button>
+    <button type="button" class="chip k1" data-g="공통수학2" aria-pressed="false">고1 공통수학2<small>준비 중</small></button>
   </div>
   <input type="hidden" id="gt" value="중1-1">
   <fieldset id="units"></fieldset>
@@ -4531,6 +4532,16 @@ const TREE={"중2-1":{
  "Ⅵ 통계":{
   "[1] 산포도":[["m322","01. 산포도",0]],
   "[2] 상자그림과 산점도":[["m323","01. 상자그림과 산점도",0]]}},
+/* 고1: 2022 개정 공통수학1·2(사용자가 보내 준 표). 준비 중. id는 h1xx·h2xx */
+"공통수학1":{
+ "Ⅰ 다항식":{"[1] 다항식":[["h101","01. 다항식의 연산",0],["h102","02. 항등식과 나머지 정리",0],["h103","03. 인수분해",0]]},
+ "Ⅱ 방정식과 부등식":{"[1] 방정식과 부등식":[["h104","01. 복소수와 이차방정식",0],["h105","02. 이차방정식과 이차함수",0],["h106","03. 여러 가지 방정식과 부등식",0]]},
+ "Ⅲ 경우의 수":{"[1] 경우의 수":[["h107","01. 합의 법칙과 곱의 법칙",0],["h108","02. 순열과 조합",0]]},
+ "Ⅳ 행렬":{"[1] 행렬":[["h109","01. 행렬과 그 연산",0]]}},
+"공통수학2":{
+ "Ⅰ 도형의 방정식":{"[1] 도형의 방정식":[["h201","01. 평면좌표",0],["h202","02. 직선의 방정식",0],["h203","03. 원의 방정식",0],["h204","04. 도형의 이동",0]]},
+ "Ⅱ 집합과 명제":{"[1] 집합과 명제":[["h205","01. 집합",0],["h206","02. 명제",0]]},
+ "Ⅲ 함수와 그래프":{"[1] 함수와 그래프":[["h207","01. 함수",0],["h208","02. 유리함수와 무리함수",0]]}},
 "중1-2":{
  "Ⅳ 기본도형":{
   "[1] 점, 선, 면, 각":[["u15","01. 점, 선, 면",1],["u16","02. 각",1]],
@@ -4585,7 +4596,7 @@ function syncUp(){un.querySelectorAll('input[data-lv="mid"]').forEach(b=>setStat
 function showMj(i){un.querySelectorAll(".majb").forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   un.querySelectorAll(".pane").forEach(p=>p.hidden=+p.dataset.i!==i)}
 function buildTree(){
-  const ks=Object.keys(TREE).sort(),off=ks.slice(0,ks.indexOf(gt.value)).reduce((a,g)=>a+Object.keys(TREE[g]).length,0);
+  const ks=[...$("gtb").querySelectorAll(".chip[data-g]")].map(c=>c.dataset.g),off=ks.slice(0,ks.indexOf(gt.value)).reduce((a,g)=>a+Object.keys(TREE[g]).length,0);
   let h=`<legend>단원 선택 (여러 개 고르면 문제 수를 똑같이 나눠요)</legend><div class="majs" role="group" aria-label="단원">`,ps="";
   Object.entries(TREE[gt.value]).forEach(([mj,mids],i)=>{
     const r1=Object.values(mids).some(us=>us.some(u=>u[2]));
