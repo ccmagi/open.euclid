@@ -126,7 +126,7 @@ li.ok .ans b{color:var(--ok)}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em;font-size:.95em}
 .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
 .fr>span:last-child{padding:0 .25em}
-.dt{position:relative;display:inline-block}.dt::after{content:"";position:absolute;left:50%;top:.08em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:currentColor}
+.xp{font-size:.68em;line-height:0;vertical-align:.55em}.dt{position:relative;display:inline-block}.dt::after{content:"";position:absolute;left:50%;top:.08em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:currentColor}
 .share{display:flex;gap:16px;align-items:flex-start;padding:16px;margin:0 0 20px;background:var(--hero);border-radius:20px}
 .share[hidden]{display:none}
 .share svg{width:132px;height:132px;flex:none;background:#fff;border-radius:12px;padding:6px}
@@ -4648,6 +4648,299 @@ GM21.상.push(
   return num(`${head} 만들 수 있는 순환소수 중 ${ts}보다 큰 것의 개수를 구하시오.`,[Qi(c)],`${ts} = ${_fr25(thr)}이다. 순환소수는 모두 ${perms.length}개이고, 소수점 아래 숫자를 앞에서부터 비교하여 ${ts}보다 큰 것을 세면 ${c}개이다.`,{kind:"r21_cards2"})})
 );
 
+/* ───── add26: 중2-1 식의 계산 (m202 지수법칙 · m203 단항식의 계산 · m204 다항식의 계산) ─────
+   사용자 자료(단원별 기출, 식의 계산 경시·모의고사, 학원 교재)의 유형을 바탕으로 숫자를 새로 만든다.
+   지수 표기: 숫자 지수는 sup(), 문자·□ 지수는 ^{…} (rich()가 <sup>으로 그린다).
+   검산용: o.ck = {eq:"좌변 = 우변"(□ 자리에 답을 넣음), v:{문자 값}, ans:"답을 구하는 식"} → tools/r26.js */
+const _sp26=e=>e===1?"":sup(e);
+const _M26=(c,e)=>({c:Array.isArray(c)?c:Qi(c),e:Object.fromEntries(Object.entries(e||{}).filter(([,k])=>k))});
+const _mm26=(a,b)=>{if(Array.isArray(b))b=_M26(b,{});const e={...a.e};for(const v in b.e)e[v]=(e[v]||0)+b.e[v];return _M26(qmul(a.c,b.c),e)};
+const _mi26=a=>_M26(qdiv(Qi(1),a.c),Object.fromEntries(Object.entries(a.e).map(([v,k])=>[v,-k])));
+const _md26=(a,b)=>_mm26(a,_mi26(b));
+const _mp26=(a,k)=>{let r=_M26(1,{});for(let i=0;i<k;i++)r=_mm26(r,a);return r};
+const _vs26=e=>Object.keys(e).sort().map(v=>v+_sp26(e[v])).join("");
+/* 단항식 → 글자: 음의 지수는 분모로 */
+const _ms26=m=>{const n=Math.abs(m.c[0]),d=m.c[1],neg=m.c[0]<0;const P={},N={};for(const v in m.e)(m.e[v]>0?P:N)[v]=Math.abs(m.e[v]);const pv=_vs26(P),nv=_vs26(N);let b;
+ if(!nv)b=d===1?(n===1&&pv?"":String(n))+pv:`⟦${n}|${d}⟧${pv}`;else b=`⟦${(n===1&&pv?"":String(n))+pv}|${(d===1?"":String(d))+nv}⟧`;return(neg?MN:"")+b};
+const _mf26=m=>m.c[0]<0?`(${_ms26(m)})`:_ms26(m);
+const _pw26=(m,k)=>`(${_ms26(m)})${_sp26(k)}`;
+const _pos26=m=>Object.values(m.e).every(k=>k>0);
+const _m2p26=m=>({[mkey(m.e)]:m.c});
+const _rm26=(vs,cmax,emax,neg=true)=>{const e={};vs.forEach((v,i)=>{if(i===0||R(0,3))e[v]=R(1,emax)});return _M26(R(1,cmax)*(neg&&R(0,1)?-1:1),e)};
+/* 단항식 오답 후보 */
+const _mw26=m=>{const L=[_M26(qmul(m.c,Qi(-1)),m.e),_M26(qdiv(Qi(1),m.c),m.e)];const vs=Object.keys(m.e);
+ for(const v of vs){L.push(_M26(m.c,{...m.e,[v]:m.e[v]+1}),_M26(m.c,{...m.e,[v]:m.e[v]-1}),_M26(m.c,{...m.e,[v]:-m.e[v]}))}
+ L.push(_M26(qmul(m.c,Qi(2)),m.e),_M26(qadd(m.c,Qi(m.c[0]>0?1:-1)),m.e));return sh(L.map(_ms26))};
+const _pp26=p=>fmtP(p,false);
+const _wrapP26=p=>`(${_pp26(p)})`;
+const _V26=()=>pick([["a","b"],["x","y"]]);
+/* 식 뒤 조사: 지수(…제곱)로 끝나면 받침 있음, 문자(에이·비·엑스·와이)는 받침 없음, 분수는 분자를 본다 */
+const _lc26=s=>{s=String(s).replace(/\s+$/,"");const f=s.match(/⟦([^|⟧]+)\|[^⟧]+⟧$/);if(f)return _lc26(f[1]);const c=s.slice(-1);if(/[⁰¹²³⁴⁵⁶⁷⁸⁹}]/.test(c))return 1;if(/[a-zA-Z]/.test(c))return 0;if(/\d/.test(c))return /[0136789]/.test(c)?1:0;return 0};
+const _jo26=(s,pr)=>s+(_lc26(s)?pr[0]:pr[1]);
+const _ro26=s=>{const t=String(s).replace(/⟦([^|⟧]+)\|[^⟧]+⟧$/,"$1");const c=t.slice(-1);return s+(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(c)||/[036]/.test(c)?"으로":"로")};
+const _fq26=q=>q[0]<0?MN+_fr25([-q[0],q[1]]):_fr25(q);
+
+const GM22={하:[],중:[],상:[]},GM23={하:[],중:[],상:[]},GM24={하:[],중:[],상:[]};
+
+/* ═════ m202 지수법칙 ═════ */
+/* 지수법칙 한 가지를 쓰는 식: {src, r(정답 글자), w(오답 글자들)} */
+const _law26=t=>{const a=pick(["a","x"]),[u,v]=_V26();const X=(e,s=a)=>e===0?"1":e<0?`⟦1|${s}${_sp26(-e)}⟧`:s+_sp26(e);
+ if(t===0){const p=R(2,6),q=R(2,6),r3=R(0,1)?R(1,4):0;const s=p+q+r3,pr=p*q*(r3||1);return{src:`${X(p)} × ${X(q)}${r3?" × "+X(r3):""}`,r:X(s),w:[X(pr),X(s+1),X(s-1),X(Math.max(p,q,r3)),`${r3?3:2}${X(s)}`]}}
+ if(t===1){const p=R(2,5),q=R(2,5);return{src:`(${X(p)})${_sp26(q)}`,r:X(p*q),w:[X(p+q),X(p*q+1),X(p*q-1),X(p**q>40?p+q+1:p**q),X(q)]}}
+ if(t===2){const p=R(2,9),q=R(2,9);const d=p-q;return{src:`${X(p)} ÷ ${X(q)}`,r:X(d),w:[X(-d||1),d?"0":"0",X(p%q===0?p/q:p+q),X(d+1),X(d-1),X(p*q)],dv:1}}
+ if(t===3){const p=R(5,12),q=R(1,6),r3=R(1,5);const d=p-q-r3;return{src:`${X(p)} ÷ ${X(q)} ÷ ${X(r3)}`,r:X(d),w:[X(p-q+r3),X(-d||2),"0",X(d+1),X(p-(q*r3))],dv:1}}
+ if(t===4){const k=pick([1,2,3,-1,-2,-3]),p=R(1,4),q=R(1,4),n=R(2,3);const base=_M26(k,{[u]:p,[v]:q}),res=_mp26(base,n);
+  return{src:_pw26(base,n),r:_ms26(res),w:[_ms26(_M26(k*n,res.e)),_ms26(_M26(k,res.e)),_ms26(_M26(res.c,{[u]:p+n,[v]:q+n})),_ms26(_M26(res.c,{[u]:p*n,[v]:q})),_ms26(_M26(qmul(res.c,Qi(-1)),res.e))]}}
+ const p=R(1,4),q=R(1,3),n=R(2,4),sg=R(0,1)?-1:1;const base=_M26(sg,{[v]:p,[u]:-q}),res=_mp26(base,n);
+ return{src:_pw26(base,n),r:_ms26(res),w:[_ms26(_M26(res.c,{[v]:p*n,[u]:-q})),_ms26(_M26(res.c,{[v]:p+n,[u]:-(q+n)})),_ms26(_M26(qmul(res.c,Qi(-1)),res.e)),_ms26(_M26(res.c,{[v]:p*n,[u]:q*n})),_ms26(_M26(res.c,{[v]:p+n,[u]:-q*n}))],dv:1}};
+GM22.하.push(
+ /* 지수법칙으로 간단히 하기 */
+ _nn(()=>{const L=_law26(R(0,5));const o=mcFrom(`다음 식을 간단히 하면?${L.dv?" (단, 문자는 0이 아니다.)":""}\n${L.src}`,L.r,sh(L.w),`지수법칙을 쓴다. ${L.src} = ${L.r}`,{kind:"x22_law",ck:{eq:`${L.src} = □`}});return o}),
+ /* 옳은 것 / 옳지 않은 것 */
+ _nn(()=>{const want=R(0,2)>0;/* true: 옳은 것 찾기 */const ts=sh([0,1,2,3,4,5]).slice(0,5);const it=ts.map((t,i)=>{const L=_law26(t);const ok=(i===0)===want;return{s:`${L.src} = ${ok?L.r:pick(L.w.filter(w=>w!==L.r))}`,ok}});
+  if(R(0,2)===0){const a=pick(["a","x"]),p=R(2,5);it[R(1,4)]={s:want?`${a}${_sp26(p)} + ${a}${_sp26(p)} = ${a}${_sp26(2*p)}`:`${a}${_sp26(p)} + ${a}${_sp26(p)} = 2${a}${_sp26(p)}`,ok:!want}}
+  const right=it[0].s;return mcFrom(`다음 중 ${want?"옳은":"옳지 않은"} 것은? (단, 문자는 0이 아니다.)`,right,it.slice(1).map(z=>z.s),`${it.map(z=>`${z.s} → ${z.ok?"옳다":"옳지 않다"}`).join("\n")}`,{kind:"x22_tf",tf:want})}),
+ /* □ 안에 알맞은 수 */
+ _nn(()=>{const a=pick(["a","x"]),b=a==="a"?"b":"y",t=R(0,4);let s,ans;
+  if(t===0){const p=R(2,7),q=R(2,7);s=`${a}^{□} × ${a}${_sp26(q)} = ${a}${_sp26(p+q)}`;ans=p}
+  else if(t===1){const p=R(2,4),q=R(2,4),r3=R(1,p*q-1);s=`(${a}${_sp26(p)})${_sp26(q)} ÷ ${a}^{□} = ${a}${_sp26(p*q-r3)}`;ans=r3}
+  else if(t===2){const p=R(2,4),q=R(2,3);s=`(${a}${b}^{□})${_sp26(q)} = ${a}${_sp26(q)}${b}${_sp26(p*q)}`;ans=p}
+  else if(t===3){const p=R(2,6),q=R(2,6),r3=R(1,p+q-1);s=`${a}${_sp26(p)} × ${a}${_sp26(q)} ÷ ${a}^{□} = ${a}${_sp26(p+q-r3)}`;ans=r3}
+  else{const p=R(2,5),q=R(2,4),r3=R(1,p*q-1);s=`(${a}^{□})${_sp26(q)} ÷ ${a}${_sp26(r3)} = ${a}${_sp26(p*q-r3)}`;ans=p}
+  return num(`다음 □ 안에 알맞은 수를 구하시오. (단, ${a} ≠ 0)\n${s}`,[Qi(ans)],`지수법칙을 써서 양변의 지수를 비교하면 □ = ${ans}이다.`,{kind:"x22_box",ck:{eq:s,fill:String(ans)}})}),
+ /* (a^m b^p)^k = a^X b^n 꼴에서 m, n */
+ _nn(()=>{const [a,b]=_V26();const m=R(2,5),p=R(2,5),k=R(2,4),n=p*k;const ask=pick(["m + n","n − m","mn"]);const val=ask==="m + n"?m+n:ask==="n − m"?n-m:m*n;
+  const eq=`(${a}^{m}${b}${_sp26(p)})${_sp26(k)} = ${a}${_sp26(m*k)}${b}^{n}`;return num(`${eq}일 때, ${ask}의 값을 구하시오. (단, m, n은 자연수)`,[Qi(val)],`좌변 = ${a}^{${k}m}${b}${_sp26(p*k)}이므로 ${k}m = ${m*k}, n = ${n}이다. 따라서 m = ${m}이고 ${ask} = ${val}이다.`,{kind:"x22_mn",ck:{eq,v:{m,n},ans:ask.replace("mn","m×n")}})}),
+ /* 수의 거듭제곱: 밑을 같게 */
+ _nn(()=>{const b=pick([2,3]);const P=b===2?[[4,2],[8,3],[16,4],[32,5]]:[[9,2],[27,3],[81,4]];
+  if(R(0,1)){const [A,ea]=pick(P),[C,ec]=pick(P);const p=R(2,8),k=R(2,3);const e=p+ea*k-ec;if(e<1)return null;const s=`${b}${_sp26(p)} × ${A}${_sp26(k)} ÷ ${C} = ${b}^{□}`;
+   return num(`다음 □ 안에 알맞은 수를 구하시오.\n${s}`,[Qi(e)],`${A} = ${b}${_sp26(ea)}, ${C} = ${b}${_sp26(ec)}이므로 ${b}${_sp26(p)} × ${b}${_sp26(ea*k)} ÷ ${b}${_sp26(ec)} = ${b}${_sp26(e)}이다.`,{kind:"x22_same",ck:{eq:s,fill:String(e)}})}
+  const [A,ea]=pick(P);const x=R(2,5),q=R(1,4),r3=R(1,3);const e=ea*x-q-r3;if(e<1)return null;const eq=`(${b}${_sp26(ea)})^{x} ÷ ${b}${_sp26(q)} ÷ ${b}${_sp26(r3)} = ${b}${_sp26(e)}`;
+  return num(`${eq}일 때, 자연수 x의 값을 구하시오.`,[Qi(x)],`좌변 = ${b}^{${ea}x − ${q+r3}}이므로 ${ea}x − ${q+r3} = ${e}, x = ${x}이다.`,{kind:"x22_same",ck:{eq,v:{x},ans:"x"}})})
+);
+GM22.중.push(
+ /* 몇 자리의 자연수 */
+ _nn(()=>{const t=R(0,2);let a,b,s,m2,m5;if(t===0){a=R(5,20);b=a+R(1,4);s=`2${_sp26(a)} × 5${_sp26(b)}`;m2=a;m5=b}else if(t===1){a=R(4,10);b=2*a+R(1,3);s=`4${_sp26(a)} × 5${_sp26(b)}`;m2=2*a;m5=b}else{b=R(5,15);a=b+R(1,3);s=`2${_sp26(a)} × 5${_sp26(b)}`;m2=a;m5=b}
+  const k=Math.min(m2,m5),rest=m2>m5?2**(m2-m5):5**(m5-m2);const dgt=String(rest).length+k;
+  return num(`${s}은 몇 자리의 자연수인지 구하시오.`,[Qi(dgt)],`${s} = ${m2>m5?`2${_sp26(m2-m5)}`:`5${_sp26(m5-m2)}`} × (2 × 5)${_sp26(k)} = ${rest} × 10${_sp26(k)}이므로 ${dgt}자리의 자연수이다.`,{kind:"x22_digits",dg:[m2,m5,dgt]})}),
+ /* A = 2^k 일 때 다른 거듭제곱을 A로 */
+ _nn(()=>{const b=pick([2,3]),k=R(2,5);const L=b===2?[4,8,16,32]:[9,27,81];const B=pick(L),eb=Math.round(Math.log(B)/Math.log(b));const inv=R(0,2)===0;const sym=pick(["A","a"]);
+  let n=R(2,10);if((eb*n)%k)return null;const ex=eb*n/k;if(ex<2||ex>12)return null;
+  const val=inv?`⟦1|${sym}${_sp26(ex)}⟧`:`${sym}${_sp26(ex)}`;const src=inv?`⟦1|${B}${_sp26(n)}⟧`:`${B}${_sp26(n)}`;
+  const W=[ex+1,ex-1,ex*2,n,k*n,eb*n].filter(e=>e>0&&e!==ex).map(e=>inv?`⟦1|${sym}${_sp26(e)}⟧`:`${sym}${_sp26(e)}`).concat([inv?`${sym}${_sp26(ex)}`:`⟦1|${sym}${_sp26(ex)}⟧`]);
+  return mcFrom(`${b}${_sp26(k)} = ${sym}일 때, ${src}을 ${sym}를 사용하여 나타내면?`,val,sh(W),`${src} = ${inv?`⟦1|${b}${_sp26(eb*n)}⟧`:`${b}${_sp26(eb*n)}`} = ${inv?`⟦1|(${b}${_sp26(k)})${_sp26(ex)}⟧`:`(${b}${_sp26(k)})${_sp26(ex)}`} = ${val}`,{kind:"x22_subA",ck:{eq:`${src} = □`,v:{[sym]:b**k}}})}),
+ /* 같은 수의 덧셈 · 지수가 다른 항 */
+ _nn(()=>{if(R(0,1)){const k=R(3,5);const s=Array(k).fill(`${k}${_sp26(k)}`).join(" + ");const r=`${k}${_sp26(k+1)}`;
+   return mcFrom(`다음 식을 간단히 하면?\n${s}`,r,sh([`${k}${_sp26(k*k)}`,`${k*k}${_sp26(k)}`,`${k}${_sp26(2*k)}`,`${k*k}${_sp26(k*k)}`,`${k}${_sp26(k+2)}`]),`${k}${_sp26(k)}을 ${k}번 더한 것은 ${k} × ${k}${_sp26(k)} = ${r}이다.`,{kind:"x22_sum",ck:{eq:`${s} = □`}})}
+  const b=pick([2,3]),N=R(20,60),d1=R(1,2),d2=R(1,2);const sym="a";const cf=qadd(Q(1,b**d1),Qi(b**d2));const r=_ms26(_M26(cf,{a:1}));
+  const W=[_ms26(_M26(qadd(Qi(b**d1),Qi(b**d2)),{a:1})),_ms26(_M26(Qi(2),{a:1})),`a${_sp26(2)}`,_ms26(_M26(qadd(Q(1,b**d1),Q(1,b**d2)),{a:1})),_ms26(_M26(Qi(b**d2),{a:1}))];
+  const s=`${b}${_sp26(N-d1)} + ${b}${_sp26(N+d2)}`;return mcFrom(`${b}${_sp26(N)} = a라 할 때, ${s}을 a를 사용하여 나타내면?`,r,sh(W),`${b}${_sp26(N-d1)} = ⟦a|${b**d1}⟧, ${b}${_sp26(N+d2)} = ${b**d2}a이므로 합은 ${r}이다.`,{kind:"x22_sum",ck:{eq:`${s} = □`,v:{a:b**N}}})}),
+ /* □ 안의 수가 나머지 넷과 다른 하나 */
+ _nn(()=>{const a=pick(["a","x"]);const v=R(2,5),odd=v+pick([-1,1,2]);if(odd<1)return null;
+  const mk=w=>{const t=R(0,4);if(t===0){const q=R(2,6);return`${a}^{□} × ${a}${_sp26(q)} = ${a}${_sp26(w+q)}`}if(t===1){const p=R(1,6);return`${a}${_sp26(p)} ÷ ${a}${_sp26(p+w)} = ⟦1|${a}^{□}⟧`}if(t===2){const q=R(2,3);return`(${a}^{□})${_sp26(q)} = ${a}${_sp26(w*q)}`}if(t===3){const p=R(2,5),q=R(2,5);if(p+q-w<1)return null;return`${a}${_sp26(p)} × ${a}${_sp26(q)} ÷ ${a}^{□} = ${a}${_sp26(p+q-w)}`}const q=R(2,4),r3=R(1,w*q-1);return`(${a}^{□})${_sp26(q)} ÷ ${a}${_sp26(r3)} = ${a}${_sp26(w*q-r3)}`};
+  const it=[mk(odd),mk(v),mk(v),mk(v),mk(v)];if(it.some(z=>!z)||new Set(it).size<5)return null;
+  return mcFrom(`다음 □ 안에 들어갈 수가 나머지 넷과 다른 하나는? (단, ${a} ≠ 0)`,it[0],it.slice(1),`나머지 넷의 □는 모두 ${v}이고, ${it[0]}의 □는 ${odd}이다.`,{kind:"x22_odd",odd:1})}),
+ /* 밑을 같게 하여 지수 방정식 */
+ _nn(()=>{const b=pick([2,3]);const Al=b===2?[[4,2],[8,3]]:[[9,2],[27,3]];const [A,al]=pick(Al);const Cl=b===2?[[2,1],[4,2],[8,3]]:[[3,1],[9,2]];const [Cb,be]=pick(Cl.filter(z=>z[0]!==A));
+  const k=R(1,4);if((al*k)%be)return null;const y=al*k/be;const x=R(1,4);const g=al*(x+k);const Dl=(b===2?[4,8,16,32,64]:[9,27,81]).filter(D=>g%Math.round(Math.log(D)/Math.log(b))===0);if(!Dl.length)return null;const D=pick(Dl),eD=g/Math.round(Math.log(D)/Math.log(b));
+  const Ds=eD===1?`${D}`:`${D}${_sp26(eD)}`;const e1=`${A}^{x+${k}}`,e2=`${A}^{x} × ${Cb}^{y}`;
+  return num(`${e1} = ${e2} = ${Ds}을 만족하는 자연수 x, y에 대하여 x + y의 값을 구하시오.`,[Qi(x+y)],`${e1} = ${A}^{x} × ${A}${_sp26(k)}이므로 ${Cb}^{y} = ${A}${_sp26(k)}, 즉 ${b}^{${be===1?"":be}y} = ${b}${_sp26(al*k)}에서 y = ${y}이다. 또 ${b}^{${al}(x+${k})} = ${b}${_sp26(g)}에서 x = ${x}이다. 따라서 x + y = ${x+y}이다.`,{kind:"x22_expeq",ck:{eq:`${e1} = ${Ds}`,eq2:`${e2} = ${Ds}`,v:{x,y},ans:"x+y"}})}),
+ /* (k x^a / y)^b = K x^p / y^c */
+ _nn(()=>{const [y,x]=["y","x"];const k=pick([2,3,2,3,5]),b=k===5?2:R(2,k===2?5:4),a=R(2,4),p=R(1,2);const K=k**b;
+  const lhs=`(⟦${k}${x}^{a}|${y}${_sp26(p)}⟧)^{b}`,rhs=`⟦${K}${x}${_sp26(a*b)}|${y}^{c}⟧`;const c=p*b;const ask=pick(["a + b + c","a − b + c","a + b − c","abc"]);
+  const val=ask==="a + b + c"?a+b+c:ask==="a − b + c"?a-b+c:ask==="a + b − c"?a+b-c:a*b*c;
+  return num(`${lhs} = ${rhs}일 때, 자연수 a, b, c에 대하여 ${ask}의 값을 구하시오. (단, ${y} ≠ 0)`,[Qi(val)],`좌변 = ⟦${k}^{b}${x}^{ab}|${y}^{${p===1?"":p}b}⟧이므로 ${k}^{b} = ${K}에서 b = ${b}, ab = ${a*b}에서 a = ${a}, c = ${p===1?"":p+"b = "}${c}이다. 따라서 ${ask} = ${val}이다.`,{kind:"x22_abc",ck:{eq:`${lhs} = ${rhs}`,v:{a,b,c},ans:ask.replace("abc","a×b×c")}})})
+);
+GM22.상.push(
+ /* 2^m(2^n − 1) = N */
+ _nn(()=>{const m=R(1,8),n=R(2,7);const N=2**m*(2**n-1);if(N>20000)return null;const ask=pick(["m + n","m − n","mn"]);const val=ask==="m + n"?m+n:ask==="m − n"?m-n:m*n;
+  return num(`자연수 m, n에 대하여 2^{m}(2^{n} − 1) = ${_jo26(String(N),"이가")} 성립할 때, ${ask}의 값을 구하시오.`,[Qi(val)],`${N} = 2${_sp26(m)} × ${2**n-1}이고 2^{n} − 1은 홀수이므로 2^{m} = 2${_sp26(m)}, 2^{n} − 1 = ${2**n-1}이다. m = ${m}, n = ${n}이므로 ${ask} = ${val}이다.`,{kind:"x22_m2n",ck:{eq:`2^{m}(2^{n} − 1) = ${N}`,v:{m,n},ans:ask.replace("mn","m×n")}})}),
+ /* x^(pg) < b^(qg) 의 최대 정수 */
+ _nn(()=>{const p=pick([2,3]),b=pick([2,3,5,6,7]),q=R(2,6),g=pick([5,10,4,6]);const B=b**q;if(B>2000||B<10)return null;let x=1;while((x+1)**p<B)x++;if(x**p===B||x<2)return null;
+  return num(`x^{${p*g}} < ${b}^{${q*g}}을 만족시키는 가장 큰 정수 x의 값을 구하시오.`,[Qi(x)],`(x${_sp26(p)})${_sp26(g)} < (${b}${_sp26(q)})${_sp26(g)}이므로 x${_sp26(p)} < ${B}이다. 이를 만족하는 가장 큰 정수는 ${x}이다. (${x}${_sp26(p)} = ${x**p}, ${x+1}${_sp26(p)} = ${(x+1)**p})`,{kind:"x22_ineq",ck2:{p:p*g,b,q:q*g,x}})}),
+ /* (2^x 3^y 5^z)^m 의 최대 m */
+ _nn(()=>{const g=R(2,6);const xs=[R(1,4),R(1,4),R(1,4)];if(xs.reduce((a,b)=>gcdI(a,b))!==1)return null;const E=xs.map(t=>t*g);if(Math.max(...E)>24)return null;const askS=R(0,1);
+  const val=askS?g+xs[0]+xs[1]+xs[2]:g;
+  return num(`자연수 x, y, z, m에 대하여 (2^{x} × 3^{y} × 5^{z})^{m} = 2${_sp26(E[0])} × 3${_sp26(E[1])} × 5${_sp26(E[2])}이 성립한다. ${askS?"m이 가장 클 때, m + x + y + z의 값을":"m의 최댓값을"} 구하시오.`,[Qi(val)],`mx = ${E[0]}, my = ${E[1]}, mz = ${E[2]}이므로 m은 ${E.join(", ")}의 공약수이다. m의 최댓값은 최대공약수 ${g}이고, 이때 x = ${xs[0]}, y = ${xs[1]}, z = ${xs[2]}이다.${askS?` 따라서 m + x + y + z = ${val}이다.`:""}`,{kind:"x22_gcdm",ck2:{E,askS,val}})}),
+ /* (P^a + Q^b)/(P^c + Q^d) 를 b의 거듭제곱으로 */
+ _nn(()=>{const b=pick([2,3]);const Ps=b===2?[[4,2],[8,3],[16,4]]:[[9,2],[27,3]];const [P,p]=pick(Ps),[Qb,q]=pick(Ps.filter(z=>z[0]!==P));
+  const a=R(3,8),c=R(2,a-1);const w=p*a;const bb=[];for(let t=1;t<12;t++)if(w-q*t>0&&(p*c-(w-q*t))%q===0){const d=(p*c-(w-q*t))/q;if(d>=1&&d<12&&t!==d)bb.push([t,d])}if(!bb.length)return null;const [B,D]=pick(bb);
+  const ex=q*B-q*D;if(ex<=0)return null;const k=R(1,3);const tot=ex*k;
+  const s=`⟦${P}${_sp26(a)} + ${Qb}${_sp26(B)}|${P}${_sp26(c)} + ${Qb}${_sp26(D)}⟧`;
+  return num(`다음 식의 값을 ${b}^{n} 꼴로 나타낼 때, n의 값을 구하시오.\n${k>1?`(${s})${_sp26(k)}`:s}`,[Qi(tot)],`분자 = ${b}${_sp26(p*a)} + ${b}${_sp26(q*B)} = ${b}${_sp26(q*B)}(${b}${_sp26(p*a-q*B)} + 1), 분모 = ${b}${_sp26(p*c)} + ${b}${_sp26(q*D)} = ${b}${_sp26(q*D)}(${b}${_sp26(p*c-q*D)} + 1)이므로 분수는 ${b}${_sp26(ex)}이다.${k>1?` 이를 ${k}제곱하면 ${b}${_sp26(tot)}이다.`:""} n = ${tot}`,{kind:"x22_frac",ck:{eq:`${k>1?`(${s})${_sp26(k)}`:s} = ${b}^{n}`,v:{n:tot},ans:"n"}})}),
+ /* 일의 자리 숫자 */
+ _nn(()=>{const N=R(0,1)?R(1990,2029):pick([3,7,9,13,17,23,27,33,37,47]);const E=R(0,1)?N:R(100,999);if(N%10===0||N%10===5||N%10===1||N%10===6)return null;
+  const cyc=[];let r=N%10;do{cyc.push(r);r=r*(N%10)%10}while(r!==N%10);const ans=cyc[(E-1)%cyc.length];
+  return num(`${N}^{${E}}의 일의 자리의 숫자를 구하시오.`,[Qi(ans)],`${N}의 거듭제곱의 일의 자리의 숫자는 ${cyc.join(", ")}이 차례로 반복된다(${cyc.length}개씩). ${E} = ${cyc.length} × ${Math.floor((E-1)/cyc.length)} + ${(E-1)%cyc.length+1}이므로 일의 자리의 숫자는 ${ans}이다.`,{kind:"x22_unit",ck2:{N,E,ans}})}),
+ /* 음수의 거듭제곱: (−b^s)^t ÷ (−b)^m = −b^(n−K) */
+ _nn(()=>{const b=pick([2,3,5]),s=pick([1,2,3]),t=pick([3,5]),K=R(2,12);const st=s*t;if((st+K)%2)return null;const base=b**s;if(base**t>1e6)return null;
+  const eq=`(${MN}${base})${_sp26(t)} ÷ (${MN}${b})^{m} = ${MN}${b}^{n−${K}}`;const m=pick([2,4,6,8].filter(z=>st+K-z>K));if(m===undefined)return null;const n=st+K-m;
+  return num(`n이 짝수일 때, ${eq}이다. 이때 m + n의 값을 구하시오. (단, m, n은 자연수)`,[Qi(st+K)],`(${MN}${base})${_sp26(t)} = ${MN}${b}${_sp26(st)}이다. 우변이 음수이고 n이 짝수이므로 m도 짝수이고, (${MN}${b})^{m} = ${b}^{m}이다. 따라서 ${MN}${b}^{${st}−m} = ${MN}${b}^{n−${K}}에서 ${st} − m = n − ${K}, m + n = ${st+K}이다.`,{kind:"x22_sign",ck:{eq,v:{m,n},ans:"m+n"}})}),
+ /* f(x+y) = f(x)f(y) */
+ _nn(()=>{const b=pick([2,3]),k=pick([2,3,4]);if(b===3&&k===4)return null;const f=x=>b**x;const p=R(3,7),q=R(1,p-1);const op=pick(["+","−","×","÷"]);
+  const val=op==="+"?f(p)+f(q):op==="−"?f(p)-f(q):op==="×"?f(p)*f(q):f(p)/f(q);if(val>5000)return null;
+  return num(`모든 자연수 x, y에 대하여 f(x + y) = f(x)f(y)를 만족하는 함수 f에 대하여 f(${k}) = ${f(k)}일 때, f(${p}) ${op} f(${q})의 값을 구하시오. (단, f(1)은 자연수)`,[Qi(val)],`f(${k}) = f(1)${_sp26(k)} = ${f(k)}이므로 f(1) = ${b}이고 f(x) = ${b}^{x}이다. 따라서 f(${p}) ${op} f(${q}) = ${f(p)} ${op} ${f(q)} = ${val}이다.`,{kind:"x22_func",ck2:{b,p,q,op,val}})})
+);
+
+/* ═════ m203 단항식의 계산 ═════ */
+GM23.하.push(
+ /* 단항식의 곱셈 (입력형) */
+ _nn(()=>{const [a,b]=_V26();const vs=R(0,1)?[a]:[a,b];const A=_rm26(vs,6,3),B=_rm26(vs,5,3);let src,res;
+  if(R(0,1)){const k=R(2,3);const A1=_rm26(vs,3,2);src=`${_pw26(A1,k)} × ${_mf26(B)}`;res=_mm26(_mp26(A1,k),B)}else{src=`${_ms26(A)} × ${_mf26(B)}`;res=_mm26(A,B)}
+  if(Math.abs(res.c[0])>500)return null;return alg(`다음 식을 간단히 하시오.\n${src}`,_m2p26(res),`계수끼리, 문자끼리 곱한다. ${src} = ${_ms26(res)}`,{kind:"x23_mul",fr:true,ck:{eq:`${src} = □`}})}),
+ /* 단항식의 나눗셈 */
+ _nn(()=>{const [a,b]=_V26();const A=_rm26([a,b],12,4),B=_rm26([a,b],6,3);const res=_md26(A,B);if(res.c[1]>9||_pos26(res)&&R(0,2)>0)return null;const src=`${_ms26(A)} ÷ ${_mf26(B)}`;
+  return mcFrom(`다음 식을 간단히 하면? (단, ${a} ≠ 0, ${b} ≠ 0)\n${src}`,_ms26(res),_mw26(res),`나눗셈은 역수의 곱셈으로 바꾼다. ${src} = ${_ms26(A)} × ${_ms26(_mi26(B))} = ${_ms26(res)}`,{kind:"x23_div",ck:{eq:`${src} = □`}})}),
+ /* 곱셈과 나눗셈의 혼합 */
+ _nn(()=>{const [a,b]=_V26();const vs=R(0,1)?[a]:[a,b];const A=_rm26(vs,8,4),B=_rm26(vs,6,3),C=_rm26(vs,6,3);const ord=R(0,1);const res=ord?_md26(_mm26(A,B),C):_mm26(_md26(A,B),C);
+  if(res.c[1]>6||Math.abs(res.c[0])>99)return null;const src=ord?`${_ms26(A)} × ${_mf26(B)} ÷ ${_mf26(C)}`:`${_ms26(A)} ÷ ${_mf26(B)} × ${_mf26(C)}`;const e=`앞에서부터 차례로 계산한다(나눗셈은 역수의 곱셈). ${src} = ${_ms26(res)}`;
+  if(_pos26(res))return alg(`다음 식을 간단히 하시오.${vs.length>1?` (단, ${a} ≠ 0, ${b} ≠ 0)`:` (단, ${a} ≠ 0)`}\n${src}`,_m2p26(res),e,{kind:"x23_mix",fr:true,ck:{eq:`${src} = □`}});
+  return mcFrom(`다음 식을 간단히 하면? (단, 문자는 0이 아니다.)\n${src}`,_ms26(res),_mw26(res),e,{kind:"x23_mix",ck:{eq:`${src} = □`}})})
+);
+GM23.중.push(
+ /* □ 안에 알맞은 식 */
+ _nn(()=>{const [a,b]=_V26();const A=_rm26([a,b],4,3),k=R(2,3),X=_rm26([a,b],6,3),t=R(0,2);let s,res;const A2=_mp26(A,k);
+  if(t===0){res=_md26(A2,X);s=`${_pw26(A,k)} ÷ □ = ${_ms26(res)}`}else if(t===1){res=_md26(X,A2);s=`□ ÷ ${_pw26(A,k)} = ${_ms26(res)}`}else{const B=_rm26([a,b],5,3);res=_md26(_mm26(B,X),A2);s=`${_ms26(B)} × □ ÷ ${_pw26(A,k)} = ${_ms26(res)}`}
+  if(res.c[1]>50||Math.abs(res.c[0])>200)return null;
+  return mcFrom(`다음 □ 안에 알맞은 식은? (단, ${a} ≠ 0, ${b} ≠ 0)\n${s}`,_ms26(X),_mw26(X),`${t===0?`□ = ${_pw26(A,k)} ÷ (${_ms26(res)})`:t===1?`□ = (${_ms26(res)}) × ${_pw26(A,k)}`:`□ = (${_ms26(res)}) × ${_pw26(A,k)} ÷ (${s.split(" × ")[0]})`} = ${_ms26(X)}`,{kind:"x23_box",ck:{eq:s}})}),
+ /* (k x^a y)^n ÷ (m x^p y^b) = c x^q y^r 꼴의 상수 */
+ _nn(()=>{const [x,y]=["x","y"];const k=pick([-2,-3,2,3,-1]),n=pick([2,3]),a=R(2,4),m=pick([2,4,3,6]),p=R(1,4),bb=R(1,3);const L=_mp26(_M26(k,{[x]:a,[y]:1}),n);const res=_md26(L,_M26(m,{[x]:p,[y]:bb}));if(res.c[1]!==1)return null;
+  const c=res.c[0],q=res.e[x]||0,r=res.e[y]||0;if(q<1||r<1)return null;const eq=`(${k<0?MN:""}${Math.abs(k)===1?"":Math.abs(k)}${x}^{a}${y})${_sp26(n)} ÷ ${m}${x}${_sp26(p)}${y}^{b} = c${x}${_sp26(q)}${y}${_sp26(r)}`;
+  const ask=pick(["a + b + c","a − b + c","abc"]);const val=ask==="a + b + c"?a+bb+c:ask==="a − b + c"?a-bb+c:a*bb*c;
+  return num(`${eq}일 때, ${ask}의 값을 구하시오. (단, a, b는 자연수, c는 상수, ${x} ≠ 0, ${y} ≠ 0)`,[Qi(val)],`좌변 = ${_ms26(_M26(k**n,{}))}${x}^{${n}a}${y}${_sp26(n)} ÷ ${m}${x}${_sp26(p)}${y}^{b}이므로 c = ${c}, ${n}a − ${p} = ${q}에서 a = ${a}, ${n} − b = ${r}에서 b = ${bb}이다. 따라서 ${ask} = ${val}이다.`,{kind:"x23_abc",ck:{eq,v:{a,b:bb,c},ans:ask.replace("abc","a×b×c")}})}),
+ /* 도형: 넓이·부피에서 길이 */
+ _nn(()=>{const [a,b]=_V26();const t=R(0,2);const H=_rm26([a,b],4,2,false);
+  if(t===0){const W=_rm26([a,b],5,2,false),L=_rm26([a,b],4,2,false);const V=_mm26(_mm26(W,L),H);return alg(`가로의 길이가 ${_ms26(W)}, 세로의 길이가 ${_ms26(L)}인 직육면체의 부피가 ${_ms26(V)}일 때, 이 직육면체의 높이를 구하시오.`,_m2p26(H),`(높이) = ${_ms26(V)} ÷ (${_ms26(W)} × ${_ms26(L)}) = ${_ms26(V)} ÷ ${_ms26(_mm26(W,L))} = ${_ms26(H)}`,{kind:"x23_geom",fr:true,ck:{eq:`${_ms26(V)} = ${_ms26(W)} × ${_ms26(L)} × □`}})}
+  if(t===1){const W=_rm26([a,b],6,2,false);const S=_mm26(_mm26(W,H),Q(1,2));return alg(`밑변의 길이가 ${_ms26(W)}인 삼각형의 넓이가 ${_ms26(S)}일 때, 이 삼각형의 높이를 구하시오.`,_m2p26(H),`⟦1|2⟧ × ${_ms26(W)} × (높이) = ${_ms26(S)}이므로 (높이) = ${_ms26(S)} × 2 ÷ ${_ms26(W)} = ${_ms26(H)}`,{kind:"x23_geom",fr:true,ck:{eq:`${_ms26(S)} = ⟦1|2⟧ × ${_ms26(W)} × □`}})}
+  const r=_M26(R(1,4),{[a]:1}),hh=_M26(R(1,4)*3,{[a]:R(0,1)?1:2,...(R(0,1)?{[b]:1}:{})});const V=_mm26(_mm26(_mp26(r,2),hh),Q(1,3));
+  return alg(`밑면의 반지름의 길이가 ${_ms26(r)}인 원뿔의 부피가 ${_ms26(V)}π일 때, 이 원뿔의 높이를 구하시오.`,_m2p26(hh),`⟦1|3⟧ × π × (${_ms26(r)})${_sp26(2)} × (높이) = ${_ms26(V)}π이므로 (높이) = ${_ms26(V)} ÷ ${_ms26(_mm26(_mp26(r,2),Q(1,3)))} = ${_ms26(hh)}`,{kind:"x23_geom",fr:true,ck:{eq:`${_ms26(V)} = ⟦1|3⟧ × (${_ms26(r)})${_sp26(2)} × □`}})}),
+ /* A, B가 단항식의 계산으로 주어질 때 A ÷ B 또는 A × B */
+ _nn(()=>{const [x,y]=_V26();const A1=_rm26([x],4,1),k=2,A2=_rm26([x,y],5,3),B1=_rm26([x,y],3,1),B2=_rm26([x,y],2,2);const A=_mm26(_mp26(A1,k),A2),B=_md26(_mp26(B1,2),B2);const op=pick(["÷","×"]);const res=op==="÷"?_md26(A,B):_mm26(A,B);
+  if(res.c[1]>9||Math.abs(res.c[0])>300)return null;const As=`${_pw26(A1,k)} × ${_mf26(A2)}`,Bs=`${_pw26(B1,2)} ÷ ${_mf26(B2)}`;
+  return mcFrom(`A = ${As}, B = ${Bs}일 때, A ${op} B를 간단히 하면? (단, ${x} ≠ 0, ${y} ≠ 0)`,_ms26(res),_mw26(res),`A = ${_ms26(A)}, B = ${_ms26(B)}이므로 A ${op} B = ${_ms26(res)}이다.`,{kind:"x23_AB",ck:{eq:`(${As}) ${op} (${Bs}) = □`}})}),
+ /* 간단히 한 뒤 대입하여 식의 값 */
+ _nn(()=>{const [a,b]=_V26();const A=_rm26([a,b],4,2),B=_rm26([a,b],5,2),C=_rm26([a,b],6,2);const res=_mm26(_md26(A,B),C);if(!_pos26(res))return null;const va=pick([-2,-1,2,3]),vb=pick([-3,-2,-1,2,3]);
+  const val=qmul(res.c,Qi(Object.entries(res.e).reduce((s,[v,k])=>s*(v===a?va:vb)**k,1)));if(val[1]!==1||Math.abs(val[0])>2000)return null;const src=`${_ms26(A)} ÷ ${_mf26(B)} × ${_mf26(C)}`;
+  return num(`${a} = ${va<0?MN+(-va):va}, ${b} = ${vb<0?MN+(-vb):vb}일 때, 다음 식의 값을 구하시오.\n${src}`,[val],`먼저 간단히 하면 ${_ms26(res)}이다. 여기에 ${a} = ${va}, ${b} = ${vb}를 대입하면 ${val[0]}이다.`,{kind:"x23_val",ck:{eq:`${src} = □`,v:{[a]:va,[b]:vb},fill:String(val[0])}})})
+);
+GM23.상.push(
+ /* 거듭제곱이 섞인 □ */
+ _nn(()=>{const [x,y]=_V26();const A=_M26(R(0,1)?1:pick([-1,2]),{[y]:R(1,2),[x]:-R(1,2)}),k=R(2,3),B=_rm26([x,y],3,2),n=R(2,3),X=_rm26([x,y],6,4);const res=_md26(_mm26(_mp26(A,k),X),_mp26(B,n));
+  if(res.c[1]>40||Math.abs(res.c[0])>100)return null;const s=`${_pw26(A,k)} × □ ÷ ${_pw26(B,n)} = ${_ms26(res)}`;
+  return mcFrom(`다음 □ 안에 알맞은 식은? (단, ${x} ≠ 0, ${y} ≠ 0)\n${s}`,_ms26(X),_mw26(X),`□ = ${_ms26(res)} × ${_pw26(B,n)} ÷ ${_pw26(A,k)} = ${_ms26(res)} × ${_ms26(_mp26(B,n))} ÷ ${_ms26(_mp26(A,k))} = ${_ms26(X)}`,{kind:"x23_box2",ck:{eq:s}})}),
+ /* 잘못 계산한 결과에서 바른 답 */
+ _nn(()=>{const [a,b]=_V26();const A=_rm26([a,b],4,2),W=_rm26([a,b],6,3);const mulToDiv=R(0,1);const P=mulToDiv?_mm26(W,A):_md26(W,A);const right=mulToDiv?_mm26(P,A):_md26(P,A);
+  if(!_pos26(P)||P.c[1]!==1||Math.abs(right.c[0])>400||right.c[1]>9)return null;
+  return mcFrom(`어떤 식에 ${mulToDiv?_jo26(_ms26(A),"을를")+" 곱해야 할 것을 잘못하여 나누었더니":_ro26(_ms26(A))+" 나누어야 할 것을 잘못하여 곱하였더니"} ${_jo26(_ms26(W),"이가")} 되었다. 바르게 계산한 식은? (단, ${a} ≠ 0, ${b} ≠ 0)`,_ms26(right),_mw26(right),`어떤 식을 P라 하면 P ${mulToDiv?"÷":"×"} ${_mf26(A)} = ${_ms26(W)}이므로 P = ${_ms26(P)}이다. 바르게 계산하면 ${_ms26(P)} ${mulToDiv?"×":"÷"} ${_mf26(A)} = ${_ms26(right)}이다.`,{kind:"x23_wrong",ck:{eq:`(${_ms26(W)}) ${mulToDiv?"×":"÷"} ${_mf26(A)} ${mulToDiv?"×":"÷"} ${_mf26(A)} = □`}})}),
+ /* 계수와 지수가 모두 미지수: a x^3 y^2 ÷ (k x^4 y^b)^2 × M = RHS */
+ _nn(()=>{const [x,y]=["x","y"];const af=pick([Q(4,5),Q(3,2),Q(2,3),Qi(3),Q(5,4),Qi(-2)]),k=pick([Q(-4,5),Q(2,3),Q(-3,2),Qi(2),Q(1,2)]),bb=R(2,4),p=R(2,4),M=_rm26([x,y],6,3,false);
+  const L=_M26(af,{[x]:R(2,4),[y]:R(1,3)});const D=_mp26(_M26(k,{[x]:p,[y]:bb}),2);const res=_mm26(_md26(L,D),M);if(res.c[1]>99||Math.abs(res.c[0])>200)return null;const yr=res.e[y]||0;
+  const ks=_ms26(_M26(k,{[x]:p})).replace(/^(.*)$/,"$1")+`${y}^{b}`;const eq=`a${_vs26({[x]:L.e[x]})}${L.e[y]?y+_sp26(L.e[y]):""} ÷ (${ks})${_sp26(2)} × ${_ms26(M)} = ${_ms26(res)}`;
+  if(!L.e[y])return null;const ask=pick(["ab","a + b","⟨b ÷ a⟩"]);const val=ask==="ab"?qmul(af,Qi(bb)):ask==="a + b"?qadd(af,Qi(bb)):qdiv(Qi(bb),af);const askS=ask==="⟨b ÷ a⟩"?"⟦b|a⟧":ask;
+  return num(`${eq}를 만족하는 상수 a와 자연수 b에 대하여 ${askS}의 값을 구하시오. (단, ${x} ≠ 0, ${y} ≠ 0)`,[val],`${y}의 지수를 비교하면 ${L.e[y]} − 2b + ${M.e[y]||0} = ${yr}에서 b = ${bb}이다. 계수를 비교하면 a × ${_fq26(qdiv(Qi(1),qmul(k,k)))} × ${M.c[0]} = ${_fq26(res.c)}에서 a = ${_fq26(af)}이다. 따라서 ${askS} = ${_fq26(val)}이다.`,{kind:"x23_ab2",ck:{eq,v:{a:af[0]/af[1],b:bb},ans:ask==="ab"?"a×b":ask==="a + b"?"a+b":"b÷a"}})}),
+ /* 입체도형: 부피와 겉넓이 */
+ _nn(()=>{const [a,x]=pick([["a","x"],["a","b"],["x","y"]]);const side=_M26(R(1,3),{[a]:R(1,2),[x]:R(1,2)});const V=_mp26(side,3),S=_mm26(_mp26(side,2),Qi(6));const askV=R(0,1);const res=askV?_md26(V,S):_md26(S,V);
+  return mcFrom(`한 모서리의 길이가 ${_ms26(side)}인 정육면체의 부피를 V, 겉넓이를 S라 할 때, ${askV?"V는 S의":"S는 V의"} 몇 배인가?`,_ms26(res)+" 배",_mw26(res).map(s=>s+" 배"),`V = ${_ms26(V)}, S = 6 × (${_ms26(side)})${_sp26(2)} = ${_ms26(S)}이므로 ${askV?"V ÷ S":"S ÷ V"} = ${_ms26(res)}이다.`,{kind:"x23_solid",ck:{eq:askV?`(${_ms26(side)})${_sp26(3)} = □ × 6 × (${_ms26(side)})${_sp26(2)}`:`6 × (${_ms26(side)})${_sp26(2)} = □ × (${_ms26(side)})${_sp26(3)}`,strip:" 배"}})})
+);
+
+/* ═════ m204 다항식의 계산 ═════ */
+const _rl26=(vs,cmax,cst)=>{let p={};vs.forEach(v=>{const c=R(-cmax,cmax);if(c)p=padd(p,{[v+1]:Qi(c)})});if(cst){const c=R(-cmax,cmax);if(c)p=padd(p,pconst(Qi(c)))}return p};
+const _rq26=(x,cmax)=>{let p={};const a=R(1,cmax)*(R(0,1)?-1:1);p[x+2]=Qi(a);const b=R(-cmax,cmax),c=R(-cmax,cmax);if(b)p[x+1]=Qi(b);if(c)p[""]=Qi(c);return p};
+const _nt26=p=>Object.keys(p).length;
+GM24.하.push(
+ /* 다항식의 덧셈과 뺄셈 */
+ _nn(()=>{const [x,y]=_V26();const quad=R(0,2)===0;const A=quad?_rq26(x,5):_rl26([x,y],7,R(0,1)),B=quad?_rq26(x,6):_rl26([x,y],7,R(0,1));if(_nt26(A)<2||_nt26(B)<2)return null;const k=pick([1,1,2,3]),op=pick(["+","−"]);
+  const res=op==="+"?padd(A,pscale(B,Qi(k))):psub(A,pscale(B,Qi(k)));if(_nt26(res)<1)return null;const src=`${_wrapP26(A)} ${op} ${k>1?k:""}${_wrapP26(B)}`;
+  return alg(`다음 식을 간단히 하시오.\n${src}`,res,`괄호를 풀고 동류항끼리 모은다. ${src} = ${_pp26(res)}`,{kind:"x24_add",fr:true,ck:{eq:`${src} = □`}})}),
+ /* 여러 겹의 괄호 */
+ _nn(()=>{const [x,y]=_V26();const L=()=>_rl26([x,y],5,false);const I=L(),A=L(),B=L(),C=L();if([I,A,B,C].some(p=>_nt26(p)<1))return null;const sg=()=>pick(["+","−"]);
+  const s1=sg(),s2=sg(),s3=sg();const pk=pick([0,1]);/* 0: A − {B − (C − I)}, 1: A − [B − {C − (I)}] 3겹 */
+  const ap=(P,s,Qp)=>s==="+"?padd(P,Qp):psub(P,Qp);let src,res;const f=p=>_pp26(p);
+  if(pk===0){res=ap(A,s1,ap(B,s2,I));src=`${f(A)} ${s1} {${f(B)} ${s2} (${f(I)})}`}else{res=ap(A,s1,ap(B,s2,ap(C,s3,I)));src=`${f(A)} ${s1} [${f(B)} ${s2} {${f(C)} ${s3} (${f(I)})}]`}
+  if(_nt26(res)<1)return null;return alg(`다음 식을 간단히 하시오.\n${src}`,res,`안쪽 괄호부터 차례로 푼다. ${src} = ${_pp26(res)}`,{kind:"x24_brk",fr:true,ck:{eq:`${src} = □`}})}),
+ /* 이차식 판별 */
+ _nn(()=>{const x=pick(["x","a","y"]);const want=R(0,1);const n=()=>R(2,6);const it=[];
+  const Y=[()=>{const a=n(),b=n();return`⟦${x}${_sp26(2)}|${a}⟧ − ⟦${x}|${b}⟧`},()=>`${x}(${n()} − ${x})`,()=>`${n()}${x}${_sp26(2)} − ${n()}`,()=>{const a=n();return`${x}(${x}${_sp26(2)} + ${x}) − ${x}${_sp26(2)}(${x} + ${a})`},()=>`${MN}${n()}${x} − ${x}${_sp26(2)}`,()=>{const a=n();return`${a}(${x}${_sp26(2)} + ${x}) − ${a-1===1?"":a-1}${x}${_sp26(2)}`}];
+  const N=[()=>`⟦1|${x}${_sp26(2)}⟧ + ${n()}`,()=>{const a=n();return`${a}${x}(${x} + 1) − ${x}(${a}${x} + 1)`},()=>`${n()}${x}${_sp26(2)} + ${n()}${x}${_sp26(3)}`,()=>{const a=n();return`${a}(${x}${_sp26(2)} + ${x}) − ${a}${x}${_sp26(2)}`},()=>`${x}${_sp26(2)} − ${n()}${x} − ${x}${_sp26(2)}`,()=>`${n()}${x} + ${n()}`];
+  const one=want?pick(Y)():pick(N)();const rest=sh(want?N:Y).slice(0,4).map(g=>g());
+  return mcFrom(`다음 중 ${x}에 대한 이차식${want?"인":"이 아닌"} 것은?`,one,rest,`각 식을 정리하여 차수가 가장 높은 항의 차수를 본다. 분모에 문자가 있으면 다항식이 아니다. 정답은 ${one}이다.`,{kind:"x24_quad",quad:{x,want}})}),
+ /* 분배법칙: 단항식 × 다항식 */
+ _nn(()=>{const [x,y]=_V26();const two=R(0,1);const m1=_M26(R(1,4)*(R(0,1)?-1:1),{[x]:1}),P1=R(0,1)?_rl26([x,y],5,false):_rl26([x],5,true),m2=_M26(R(1,4)*(R(0,1)?-1:1),R(0,1)?{[x]:1}:{[y]:1}),P2=_rl26([x,y],5,R(0,1));
+  if(_nt26(P1)<2||(two&&_nt26(P2)<2))return null;const res=two?padd(pmul(_m2p26(m1),P1),pmul(_m2p26(m2),P2)):pmul(_m2p26(m1),P1);const t=(m,P,first)=>`${first?_ms26(m):(m.c[0]<0?` − ${_ms26(_M26(qmul(m.c,Qi(-1)),m.e))}`:` + ${_ms26(m)}`)}${_wrapP26(P)}`;
+  const src=t(m1,P1,true)+(two?t(m2,P2,false):"");return alg(`다음 식을 간단히 하시오.\n${src}`,res,`분배법칙으로 전개한 뒤 동류항끼리 정리한다. ${src} = ${_pp26(res)}`,{kind:"x24_dist",fr:true,ck:{eq:`${src} = □`}})}),
+ /* 다항식 ÷ 단항식 */
+ _nn(()=>{const [x,y]=_V26();const d=_M26(R(1,4)*(R(0,1)?-1:1),R(0,1)?{[x]:1}:{[x]:1,[y]:1});const Qp=_rl26([x,y],5,R(0,1));if(_nt26(Qp)<2)return null;const P=pmul(Qp,_m2p26(d));
+  if(R(0,1))return alg(`다음 식을 간단히 하시오. (단, 문자는 0이 아니다.)\n${_wrapP26(P)} ÷ ${_mf26(d)}`,Qp,`각 항을 ${_ms26(d)}로 나눈다. 결과는 ${_pp26(Qp)}이다.`,{kind:"x24_divm",fr:true,ck:{eq:`${_wrapP26(P)} ÷ ${_mf26(d)} = □`}});
+  const d1=_M26(Math.abs(d.c[0]),d.e),P1=pmul(Qp,_m2p26(d1)),d2=_M26(R(1,3),{[y]:1}),Q2=_rl26([x,y],4,false);if(_nt26(Q2)<2)return null;const P2=pmul(Q2,_m2p26(d2));const res=psub(Qp,Q2);
+  const s=`⟦${_pp26(P1)}|${_ms26(d1)}⟧ − ⟦${_pp26(P2)}|${_ms26(d2)}⟧`;return alg(`다음 식을 간단히 하시오. (단, 문자는 0이 아니다.)\n${s}`,res,`⟦${_pp26(P1)}|${_ms26(d1)}⟧ = ${_pp26(Qp)}, ⟦${_pp26(P2)}|${_ms26(d2)}⟧ = ${_pp26(Q2)}이므로 ${_pp26(res)}이다.`,{kind:"x24_divm",fr:true,ck:{eq:`${s} = □`}})})
+);
+GM24.중.push(
+ /* 분수 꼴 다항식의 덧셈과 뺄셈 */
+ _nn(()=>{const [x,y]=_V26();const p=pick([2,3,4]),q=pick([3,5,6,2]);if(p===q)return null;const A=_rl26([x,y],5,R(0,1)),B=_rl26([x,y],5,R(0,1));if(_nt26(A)<2||_nt26(B)<2)return null;const op=pick(["+","−"]);
+  const res=op==="+"?padd(pscale(A,Q(1,p)),pscale(B,Q(1,q))):psub(pscale(A,Q(1,p)),pscale(B,Q(1,q)));const src=`⟦${_pp26(A)}|${p}⟧ ${op} ⟦${_pp26(B)}|${q}⟧`;
+  return alg(`다음 식을 간단히 하시오.\n${src}`,res,`분모를 ${p*q/gcdI(p,q)}로 통분하여 계산한다. ${src} = ${_pp26(res)}`,{kind:"x24_frac",fr:true,ck:{eq:`${src} = □`}})}),
+ /* □ 안에 알맞은 식 */
+ _nn(()=>{const [x,y]=_V26();const L=()=>_rl26([x,y],5,false);const A=L(),B=L(),X=L();if([A,B,X].some(p=>_nt26(p)<1))return null;const s1=pick(["+","−"]),s2=pick(["+","−"]);
+  const val=(Bx)=>{const inner=s2==="+"?padd(B,Bx):psub(B,Bx);return s1==="+"?padd(A,inner):psub(A,inner)};const rhs=val(X);if(_nt26(rhs)<1)return null;
+  const s=`${_pp26(A)} ${s1} {${_pp26(B)} ${s2} (□)} = ${_pp26(rhs)}`;return alg(`다음 □ 안에 알맞은 식을 구하시오.\n${s}`,X,`좌변의 괄호를 풀어 □에 대하여 정리하면 □ = ${_pp26(X)}이다.`,{kind:"x24_box",fr:true,ck:{eq:s}})}),
+ /* 잘못 계산한 다항식 */
+ _nn(()=>{const x=pick(["x","a"]);const A=_rq26(x,5),P=_rq26(x,6);const addRight=R(0,1);const wrong=addRight?psub(P,A):padd(P,A),right=addRight?padd(P,A):psub(P,A);if(_nt26(right)<2)return null;
+  return alg(`어떤 다항식에 ${_jo26(_pp26(A),"을를")}${addRight?" 더해야 할 것을 잘못하여 뺐더니":" 빼야 할 것을 잘못하여 더했더니"} ${_jo26(_pp26(wrong),"이가")} 되었다. 바르게 계산한 식을 구하시오.`,right,`어떤 다항식을 P라 하면 P ${addRight?"−":"+"} (${_pp26(A)}) = ${_pp26(wrong)}이므로 P = ${_pp26(P)}이다. 바르게 계산하면 P ${addRight?"+":"−"} (${_pp26(A)}) = ${_pp26(right)}이다.`,{kind:"x24_wrong",fr:true,ck:{eq:`(${_pp26(wrong)}) ${addRight?"+ 2":"− 2"}(${_pp26(A)}) = □`}})}),
+ /* 계수 비교 */
+ _nn(()=>{const x="x";const a=R(-6,6),b=R(-8,8),p=R(1,9)*(R(0,1)?-1:1),q=R(-5,5),r=R(1,9)*(R(0,1)?-1:1),c0=R(1,9)*(R(0,1)?-1:1);if(!a||!b||!q)return null;
+  const sg=n=>n<0?"−":"+";const L=`a${x}${_sp26(2)} ${sg(p)} ${Math.abs(p)===1?"":Math.abs(p)}${x} ${sg(c0)} ${Math.abs(c0)} − (${_pp26({[x+2]:Qi(q)})} + b${x} ${sg(r)} ${Math.abs(r)})`;
+  const c=c0-r,A2=a-q,B1=p-b;if(!A2||!B1)return null;
+  const rhs=_pp26(padd({[x+2]:Qi(A2)},{[x+1]:Qi(B1)}))+" + c";const ask=pick(["a + b + c","a − b + c","abc"]);const val=ask==="a + b + c"?a+b+c:ask==="a − b + c"?a-b+c:a*b*c;
+  return num(`${L} = ${rhs}일 때, 상수 a, b, c에 대하여 ${ask}의 값을 구하시오.`,[Qi(val)],`좌변 = (a ${q<0?"+":"−"} ${Math.abs(q)})${x}${_sp26(2)} + (${p} − b)${x} + ${c}이므로 a = ${a}, b = ${b}, c = ${c}이다. 따라서 ${ask} = ${val}이다.`,{kind:"x24_coef",ck:{eq:`${L} = ${rhs}`,v:{a,b,c},ans:ask.replace("abc","a×b×c")}})}),
+ /* A, B로 나타낸 식 */
+ _nn(()=>{const [x,y]=_V26();const A=_rl26([x,y],4,R(0,1)),B=_rl26([x,y],4,R(0,1));if(_nt26(A)<2||_nt26(B)<2)return null;const p=R(1,4),q=R(1,4),r=R(1,3)*(R(0,1)?-1:1);
+  const src=`${p===1?"":p}A − ${q===1?"":q}(A ${r<0?"+":"−"} ${Math.abs(r)===1?"":Math.abs(r)}B)`;const res=padd(pscale(A,Qi(p-q)),pscale(B,Qi(q*r)));if(_nt26(res)<1)return null;
+  return alg(`A = ${_pp26(A)}, B = ${_pp26(B)}일 때, ${src}를 ${x}, ${y}에 관한 식으로 나타내시오.`,res,`먼저 A, B에 대하여 정리하면 ${src} = ${_pp26(padd({p1:Qi(p-q)},{q1:Qi(q*r)})).replace(/p/g,"A").replace(/q/g,"B")}이다. 여기에 A, B를 대입하면 ${_pp26(res)}이다.`,{kind:"x24_sub",fr:true,ck:{eq:`${src.replace(/A/g,`(${_pp26(A)})`).replace(/B/g,`(${_pp26(B)})`)} = □`}})}),
+ /* 식을 간단히 한 뒤 값 구하기 */
+ _nn(()=>{const [x,y]=_V26();const m=_M26(R(1,5)*(R(0,1)?-1:1),{[x]:1}),P=_rl26([x,y],3,false),d=_M26(R(1,4)*(R(0,1)?-1:1),{[y]:1}),Q2=_rl26([x,y],4,false);if(_nt26(P)<2||_nt26(Q2)<2)return null;
+  const D=pmul(Q2,_m2p26(d));const res=psub(pmul(_m2p26(m),P),Q2);const vx=pick([-3,-2,-1,1,2,3]),vy=pick([-3,-2,-1,1,2,3]);const val=Math.round(peval(res,{[x]:vx,[y]:vy}));
+  const src=`${_ms26(m)}${_wrapP26(P)} − ${_wrapP26(D)} ÷ ${_mf26(d)}`;return num(`${x} = ${vx<0?MN+(-vx):vx}, ${y} = ${vy<0?MN+(-vy):vy}일 때, 다음 식의 값을 구하시오.\n${src}`,[Qi(val)],`식을 간단히 하면 ${_pp26(res)}이다. ${x} = ${vx}, ${y} = ${vy}를 대입하면 ${val}이다.`,{kind:"x24_val",ck:{eq:`${src} = □`,v:{[x]:vx,[y]:vy},fill:String(val)}})}),
+ /* 등식의 변형 · 대입 */
+ _nn(()=>{const [x,y]=pick([["x","y"],["a","b"]]);if(R(0,1)){const k=R(2,4)*(R(0,1)?-1:1),c=R(-5,5);const yE={[x+1]:Qi(k)};if(c)yE[""]=Qi(c);const T=_rl26([x,y],5,true);if(!T[y+1]||!T[x+1])return null;
+   const res=padd(psub(T,{[y+1]:T[y+1]}),pscale(yE,T[y+1]));return alg(`${y} = ${_pp26(yE)}일 때, ${_jo26(_pp26(T),"을를")} ${x}에 관한 식으로 나타내시오.`,res,`${y} 대신 ${_wrapP26(yE)}를 대입하여 정리하면 ${_pp26(res)}이다.`,{kind:"x24_subst",fr:true,ck:{eq:`${_pp26(T).replace(new RegExp(y,"g"),`(${_pp26(yE)})`)} = □`}})}
+  const a=R(1,6),b=R(1,5)*(R(0,1)?-1:1),c=R(-6,6),d=R(1,6),e=R(-4,4),f=R(-6,6);if(a===d||!b)return null;const L={[x+1]:Qi(a),[y+1]:Qi(b),...(c?{"":Qi(c)}:{})},Rr={[x+1]:Qi(d),...(e?{[y+1]:Qi(e)}:{}),...(f?{"":Qi(f)}:{})};
+  const diff=psub(L,Rr);const cy=diff[y+1];if(!cy)return null;const sol=pscale(psub(diff,{[y+1]:cy}),qdiv(Qi(-1),cy));const solS=`${y} = ${_pp26(sol)}`;
+  const W=[pscale(sol,Qi(-1)),padd(sol,{"":Qi(1)}),pscale(psub(diff,{[y+1]:cy}),qdiv(Qi(1),cy)),pscale(sol,Qi(2)),psub(sol,{[x+1]:sol[x+1]||Qi(1)})].map(p=>`${y} = ${_pp26(p)}`);
+  return mcFrom(`등식 ${_pp26(L)} = ${_jo26(_pp26(Rr),"을를")} ${y}에 관하여 풀면?`,solS,sh(W),`${y}가 있는 항은 좌변으로, 나머지는 우변으로 옮기면 ${_fq26(cy)}${y} = ${_pp26(pscale(psub(diff,{[y+1]:cy}),Qi(-1)))}이므로 ${solS}이다.`,{kind:"x24_solve",ck:{eq:`${_pp26(L)} = ${_pp26(Rr)}`,solve:{v:y,by:x}}})})
+);
+GM24.상.push(
+ /* A, B가 주어지고 A − (B − 2C) = P 를 만족하는 C */
+ _nn(()=>{const d=_M26(R(1,3)*(R(0,1)?-1:1),{x:1,y:1});const Aq=padd({x3:Qi(R(1,6)*(R(0,1)?-1:1))},{x2y1:Qi(R(1,4)*(R(0,1)?-1:1))});const Ap=pmul(Aq,_m2p26(_mp26(d,2)));
+  const P=_rl26(["x","y"],4,false);if(_nt26(P)<2)return null;const k=pick([2,3]),e=R(1,3),f=R(1,3);
+  const bb=padd({x2:Qi(1)},{"":Qi(e)});const B2=pmul(padd({x1:Qi(1)},{y1:Qi(-f)}),bb);const C2=pscale(padd(psub(P,Aq),B2),Q(1,k));
+  const As=`${_wrapP26(Ap)} ÷ (${_ms26(d)})${_sp26(2)}`,Bs2=`x(${_pp26(bb)}) − ${f===1?"":f}y(${_pp26(bb)})`;
+  return alg(`A = ${As}, B = ${Bs2}일 때, A − (B − ${k}C) = ${_jo26(_pp26(P),"을를")} 만족하는 다항식 C를 구하시오. (단, x ≠ 0, y ≠ 0)`,C2,`A = ${_pp26(Aq)}, B = ${_pp26(B2)}이다. A − B + ${k}C = ${_pp26(P)}에서 ${k}C = ${_pp26(padd(psub(P,Aq),B2))}이므로 C = ${_pp26(C2)}이다.`,{kind:"x24_ABC",fr:true,ck:{eq:`${As} − (${Bs2} − ${k}(□)) = ${_pp26(P)}`}})}),
+ /* x : y = p : q 일 때 식의 값 */
+ _nn(()=>{const p=R(1,5),q=R(1,5);if(p===q||gcdI(p,q)!==1)return null;const t=R(0,2);const X=p,Y=q;let s,val;
+  if(t===0){s=`⟦x|x + y⟧ + ⟦y|x − y⟧ − ⟦x${_sp26(2)} − y${_sp26(2)}|x${_sp26(2)} + y${_sp26(2)}⟧`;val=qsub(qadd(Q(X,X+Y),Q(Y,X-Y)),Q(X*X-Y*Y,X*X+Y*Y))}
+  else if(t===1){const a=R(1,4),b=R(1,4),c=R(1,3),d=R(1,3);if(c*X-d*Y===0)return null;const cf=n=>n===1?"":n;s=`⟦${cf(a)}x + ${cf(b)}y|${cf(c)}x − ${cf(d)}y⟧`;val=Q(a*X+b*Y,c*X-d*Y)}
+  else{const a=R(2,4);s=`⟦${a}y|x⟧ − ⟦x|${a}y⟧`;val=qsub(Q(a*Y,X),Q(X,a*Y))}
+  return num(`x : y = ${p} : ${q}일 때, 다음 식의 값을 구하시오. (단, xy ≠ 0)\n${s}`,[val],`x = ${p}k, y = ${q}k (k ≠ 0)로 놓고 대입하면 k가 약분되어 ${_fq26(val)}이다.`,{kind:"x24_ratio",ck:{eq:`${s} = □`,v:{x:X*1.7,y:Y*1.7},fill:_fr25(val)}})}),
+ /* 1/x + 1/y = k 일 때 식의 값 */
+ _nn(()=>{const k=R(2,5),al=R(1,6)*(R(0,1)?-1:1),be=R(1,6)*(R(0,1)?-1:1),c1=R(1,3),c2=R(1,3);if(k*c2-be===0||c1===0)return null;
+  const val=Q(c1*k+al,c2*k-be);const num_=`${c1===1?"":c1}x ${al<0?"−":"+"} ${Math.abs(al)===1?"":Math.abs(al)}xy + ${c1===1?"":c1}y`,den=`${c2===1?"":c2}x ${be<0?"+":"−"} ${Math.abs(be)===1?"":Math.abs(be)}xy + ${c2===1?"":c2}y`;
+  return num(`⟦1|x⟧ + ⟦1|y⟧ = ${k}일 때, ⟦${num_}|${den}⟧의 값을 구하시오.`,[val],`⟦1|x⟧ + ⟦1|y⟧ = ⟦x + y|xy⟧ = ${k}이므로 x + y = ${k}xy이다. 대입하면 ⟦${c1*k}xy ${al<0?"−":"+"} ${Math.abs(al)}xy|${c2*k}xy ${be<0?"+":"−"} ${Math.abs(be)}xy⟧ = ${_fq26(val)}이다.`,{kind:"x24_recip",rc:{k,num_,den}})}),
+ /* (A − p x^s)/(q x^r) = u x^t + B, A는 단항식 */
+ _nn(()=>{const r=R(1,3),t=R(2,5),s=R(r+1,r+t-1),p=R(2,20),q=R(1,4),u=R(1,5);const A=_M26(q*u,{x:r+t}),B=_M26(Q(-p,q),{x:s-r});const ask=pick(["A × B","⟦1|A⟧ × B","A ÷ B"]);
+  const res=ask==="A × B"?_mm26(A,B):ask==="A ÷ B"?_md26(A,B):_md26(B,A);if(res.c[1]>20)return null;const eq=`⟦A − ${p}x${_sp26(s)}|${q===1?"":q}x${_sp26(r)}⟧ = ${u===1?"":u}x${_sp26(t)} + B`;
+  return mcFrom(`${eq}에서 ${ask}를 간단히 하면? (단, x ≠ 0, A는 x에 관한 ${r+t}차 단항식, B는 x에 관한 단항식)`,_ms26(res),_mw26(res),`양변에 ${q===1?"":q}x${_sp26(r)}를 곱하면 A − ${p}x${_sp26(s)} = ${q*u}x${_sp26(r+t)} + ${q===1?"":q}x${_sp26(r)}B이다. A가 ${r+t}차 단항식이므로 A = ${_ms26(A)}, ${q===1?"":q}x${_sp26(r)}B = ${MN}${p}x${_sp26(s)}에서 B = ${_ms26(B)}이다. 따라서 ${ask} = ${_ms26(res)}이다.`,{kind:"x24_monoA",ck:{eq:`${ask.replace("⟦1|A⟧","(1 ÷ A)").replace(/A/g,`(${_ms26(A)})`).replace(/B/g,`(${_ms26(B)})`)} = □`,eq2:eq.replace(/A/g,`(${_ms26(A)})`).replace(/B/g,`(${_ms26(B)})`)}})}),
+ /* 문장으로 된 식 세우기 */
+ _nn(()=>{const t=R(0,2);
+  if(t===0){const p=R(1,9),q=R(1,9);if(p===q&&R(0,1))return null;const c=Q((10+p)*(10-q),100);return alg(`원가가 a원인 물건에 원가의 ${p}할의 이익을 붙여 정가를 정했다가, 정가의 ${q}할을 할인하여 b원에 팔았다. b를 a에 관한 식으로 나타내시오.`,{a1:c},`(정가) = a(1 + ⟦${p}|10⟧), (판매 가격) = a(1 + ⟦${p}|10⟧)(1 − ⟦${q}|10⟧) = ${_fr25(c)}a이다.`,{kind:"x24_word",fr:true,ck:{eq:`□ = a(1 + ⟦${p}|10⟧)(1 − ⟦${q}|10⟧)`}})}
+  if(t===1){const m=R(8,25),n=R(8,25);if(m===n)return null;const g=m+n;return alg(`남학생 ${m}명과 여학생 ${n}명의 수학 점수의 평균이 각각 a점, b점이고 전체의 평균이 c점일 때, c를 a, b에 관한 식으로 나타내시오.`,{a1:Q(m,g),b1:Q(n,g)},`전체 점수의 합은 ${m}a + ${n}b이므로 c = ⟦${m}a + ${n}b|${g}⟧ = ${_pp26({a1:Q(m,g),b1:Q(n,g)})}이다.`,{kind:"x24_word",fr:true,ck:{eq:`□ = ⟦${m}a + ${n}b|${g}⟧`}})}
+  const T=sh(["x","y","z"]);const ask=T[0];const nm={x:"A",y:"B",z:"C"};const res=ask==="x"?{a1:Qi(1),b1:Qi(-1),c1:Qi(1)}:ask==="y"?{a1:Qi(1),b1:Qi(1),c1:Qi(-1)}:{a1:Qi(-1),b1:Qi(1),c1:Qi(1)};
+  return alg(`세 학생 A, B, C의 점수가 각각 x점, y점, z점이다. x와 y의 평균은 a점, y와 z의 평균은 b점, z와 x의 평균은 c점일 때, ${ask}를 a, b, c에 관한 식으로 나타내시오.`,res,`x + y = 2a, y + z = 2b, z + x = 2c를 모두 더하면 x + y + z = a + b + c이다. 따라서 ${ask} = (a + b + c) − ${ask==="x"?"(y + z) = a + b + c − 2b":ask==="y"?"(z + x) = a + b + c − 2c":"(x + y) = a + b + c − 2a"} = ${_pp26(res)}이다.`,{kind:"x24_word",fr:true,ck:{eq:`□ = ${ask}`,v:{x:3,y:5,z:11,a:4,b:8,c:7}}})}),
+ /* 새로운 약속 ⟨A, B, C, D⟩ = AD − BC */
+ _nn(()=>{const [x,y]=_V26();const L=()=>_rl26([x,y],4,false);const A=L(),B=_M26(R(1,4)*(R(0,1)?-1:1),{[x]:1}),C=L(),D=_M26(R(1,5)*(R(0,1)?-1:1),R(0,1)?{[x]:1}:{[y]:1});if(_nt26(A)<2||_nt26(C)<2)return null;
+  const k=R(1,3);const Cs=k>1?`${k}(${_pp26(C)})`:_pp26(C);const Cp=pscale(C,Qi(k));const res=psub(pmul(A,_m2p26(D)),pmul(_m2p26(B),Cp));
+  return alg(`네 식 A, B, C, D에 대하여 ⟨A, B, C, D⟩ = AD − BC로 약속할 때, ⟨${_pp26(A)}, ${_ms26(B)}, ${Cs}, ${_ms26(D)}⟩를 간단히 하시오.`,res,`AD − BC = (${_pp26(A)}) × ${_mf26(D)} − ${_mf26(B)} × ${k>1?`${k}(${_pp26(C)})`:`(${_pp26(C)})`} = ${_pp26(res)}`,{kind:"x24_det",fr:true,ck:{eq:`(${_pp26(A)}) × ${_mf26(D)} − ${_mf26(B)} × ${k>1?Cs:`(${Cs})`} = □`}})})
+);
+
 for(const G of[GC,GD,GE,GF,GH,GI,GJ,GK,GL,GM,GN,GO,GP,GQ,GR,GS,GT,GU,GW,GX,GY,GZ1,GZ2,GZ3,GZ4,G27,G28,G29,G30,G31,G32,G33,G34,G35,G36,G38])for(const l in G)G[l]=G[l].map(g=>()=>{for(let i=0;i<2000;i++){const x=g();if(x)return x}throw new Error("gen")});
 /* 소단원별 문제 생성 */
 const U={
@@ -4692,6 +4985,7 @@ const U={
 
 /* 중2 이상 단원(add25~): 생성기 묶음이 빌드에 들어 있을 때만 연결 */
 if(typeof GM21!=="undefined")U.m201=lv=>pick(GM21[lv])();
+if(typeof GM22!=="undefined"){U.m202=lv=>pick(GM22[lv])();U.m203=lv=>pick(GM23[lv])();U.m204=lv=>pick(GM24[lv])()}
 /* ───── 답안 형식 통일: 객관식(mc/ox/box) 또는 숫자 한 개만 ───── */
 const normQ=x=>{
   const fin=(o,x)=>{if(x.fig)o.fig=x.fig;o.kind=x.kind;o.conv=1;return o};
@@ -4748,7 +5042,7 @@ const TOCS={"u01":[["a","소수와 합성수",{"하":["GA하0","GA하1","GA하2"
 const TREE={"중2-1":{
  "Ⅰ 수와 계산":{
   "[1] 유리수와 순환소수":[["m201","01. 유리수와 순환소수",1]],
-  "[2] 식의 계산":[["m202","01. 지수법칙",0],["m203","02. 단항식의 계산",0],["m204","03. 다항식의 계산",0]]},
+  "[2] 식의 계산":[["m202","01. 지수법칙",1],["m203","02. 단항식의 계산",1],["m204","03. 다항식의 계산",1]]},
  "Ⅱ 부등식과 연립방정식":{
   "[1] 일차부등식":[["m205","01. 부등식의 해와 그 성질",0],["m206","02. 일차부등식의 풀이",0],["m207","03. 일차부등식의 활용",0]],
   "[2] 연립일차방정식":[["m208","01. 미지수가 2개인 연립일차방정식",0],["m209","02. 연립방정식의 풀이",0],["m210","03. 연립방정식의 활용",0]]},
@@ -4845,7 +5139,7 @@ function make(cn,ids){const out=[];MISS=[];cn.forEach((n,i)=>{if(n>0)out.push(..
 
 const $=id=>document.getElementById(id);
 let cur=[],cfg=null,stu=false;
-const rich=s=>esc(s).replace(/⟦([^|⟧]+)\|([^⟧]+)⟧/g,(m,n,d)=>d.trim()==="1"?n:`<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/([0-9a-z])̇/g,`<span class="dt">$1</span>`); /* 순환소수 윗점(U+0307) */
+const rich=s=>esc(s).replace(/⟦([^|⟧]+)\|([^⟧]+)⟧/g,(m,n,d)=>d.trim()==="1"?n:`<span class="fr"><span>${n}</span><span>${d}</span></span>`).replace(/([0-9a-z])̇/g,`<span class="dt">$1</span>`).replace(/\^\{([^}]*)\}/g,"<sup class=\"xp\">$1</sup>"); /* 순환소수 윗점(U+0307) */
 function parseQ(s){
   s=String(s).trim().replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/^\((.*)\)$/,"$1");
   const m=s.match(/^([+-]?)(\d+)(?:\.(\d+))?(?:\/(\d+))?$/);if(!m)return null;
