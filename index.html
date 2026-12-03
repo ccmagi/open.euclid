@@ -133,6 +133,41 @@ li.ok .ans b{color:var(--ok)}
 #sres{display:none;margin:0 0 16px;padding:14px 16px;border-radius:16px;background:var(--tint);font-size:.92rem;white-space:pre-wrap}
 #sres.on{display:block}
 /* 가로(넓은 화면): 왼쪽 설정, 오른쪽 문제지 */
+/* 파스텔 색 묶음: k0 라벤더, k1 하늘, k2 살구, k3 장미, k4 민트, k5 청록 */
+:root{--k0:#6b5fd6;--kb0:#eeebfd;--k1:#2f7fd8;--kb1:#e5f0fd;--k2:#c2620c;--kb2:#fdeedd;--k3:#cf3f68;--kb3:#fde8ee;--k4:#178f69;--kb4:#e0f5ec;--k5:#14879a;--kb5:#ddf3f6;
+--bgfx:radial-gradient(900px 520px at 0% 0%,#efeaff 0,transparent 62%),radial-gradient(800px 480px at 100% 0%,#e6f2ff 0,transparent 60%),radial-gradient(700px 520px at 50% 100%,#fdf0f4 0,transparent 60%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k0:#b6adf8;--kb0:#2b2654;--k1:#8fc1f6;--kb1:#1b2d47;--k2:#f3b071;--kb2:#3a2a18;--k3:#f49ab4;--kb3:#3d1f2b;--k4:#72dab3;--kb4:#173429;--k5:#72d2df;--kb5:#15343a;--bgfx:none}}
+:root[data-theme="dark"]{--k0:#b6adf8;--kb0:#2b2654;--k1:#8fc1f6;--kb1:#1b2d47;--k2:#f3b071;--kb2:#3a2a18;--k3:#f49ab4;--kb3:#3d1f2b;--k4:#72dab3;--kb4:#173429;--k5:#72d2df;--kb5:#15343a;--bgfx:none}
+.k0{--c:var(--k0);--cb:var(--kb0)}.k1{--c:var(--k1);--cb:var(--kb1)}.k2{--c:var(--k2);--cb:var(--kb2)}.k3{--c:var(--k3);--cb:var(--kb3)}.k4{--c:var(--k4);--cb:var(--kb4)}.k5{--c:var(--k5);--cb:var(--kb5)}
+body{background:var(--bgfx),var(--bg);background-attachment:fixed}
+/* 학년 버튼 */
+.chip[class*=" k"]{background:var(--cb);color:var(--c);border-color:transparent}
+.chip[class*=" k"].on{background:var(--c);color:var(--paper);border-color:var(--c);box-shadow:0 4px 12px color-mix(in srgb,var(--c) 30%,transparent)}
+/* 대단원 버튼 */
+.majb[class*=" k"]{background:var(--cb);color:var(--c);border:2px solid transparent}
+.majb[class*=" k"]:hover{border-color:color-mix(in srgb,var(--c) 35%,transparent)}
+.majb[class*=" k"].on{background:var(--paper);border-color:var(--c);color:var(--c);box-shadow:0 6px 16px color-mix(in srgb,var(--c) 18%,transparent)}
+.majb[class*=" k"] em{background:var(--c);color:var(--paper)}
+.majb:disabled{background:var(--hover);color:var(--muted)}
+/* 소단원 버튼: 고른 대단원 색을 따라감 */
+.pane{padding:12px;border-radius:16px;background:color-mix(in srgb,var(--cb) 55%,transparent)}
+.pane .uc{border-color:color-mix(in srgb,var(--c) 22%,var(--line))}
+.pane .uc:hover{border-color:var(--c);color:var(--c)}
+.pane .uc:has(input:checked){background:var(--c);border-color:var(--c);color:var(--paper)}
+.pane .midh{color:var(--c)}
+.pane .all{color:var(--c)}
+.pane .all input{accent-color:var(--c)}
+/* 하·중·상 */
+.cnts label[class*="k"]{background:var(--cb);color:var(--c)}
+.cnts label[class*="k"] input:focus{border-color:var(--c)}
+/* 버튼 */
+button.main{background:linear-gradient(135deg,var(--k0),var(--k1));border-color:transparent;color:var(--paper)}
+button.main:hover{background:linear-gradient(135deg,var(--k0),var(--k1))}
+#sub,#tog,#prt{border-color:transparent;font-weight:700;background:var(--cb);color:var(--c)}
+#sub:hover,#tog:hover,#prt:hover{background:var(--cb);border-color:var(--c)}
+.ic{background:var(--kb0);color:var(--k0)}
+li::marker{color:var(--k0)}
+@media print{body{background:#fff}}
 @media (min-width:980px){
 main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:0 24px;align-items:start}
 .top,.hero{grid-column:1/-1}
@@ -157,8 +192,8 @@ main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:
 <div class="ctl">
   <p class="ch"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span>문제 설정</p>
   <div class="chips" id="gtb" role="group" aria-label="학년과 학기">
-    <button type="button" class="chip on" data-g="중1-1" aria-pressed="true">중1-1</button>
-    <button type="button" class="chip" data-g="중1-2" aria-pressed="false">중1-2</button>
+    <button type="button" class="chip k0 on" data-g="중1-1" aria-pressed="true">중1-1</button>
+    <button type="button" class="chip k1" data-g="중1-2" aria-pressed="false">중1-2</button>
     <button type="button" class="chip" disabled>중2<small>준비 중</small></button>
     <button type="button" class="chip" disabled>중3<small>준비 중</small></button>
     <button type="button" class="chip" disabled>고1<small>준비 중</small></button>
@@ -167,17 +202,17 @@ main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:
   <fieldset id="units"></fieldset>
   <div class="row">
     <div class="cnts" role="group" aria-label="난이도별 문제 수">
-      <label>하 <input type="number" id="c0" min="0" max="30" value="0" inputmode="numeric"></label>
-      <label>중 <input type="number" id="c1" min="0" max="30" value="10" inputmode="numeric"></label>
-      <label>상 <input type="number" id="c2" min="0" max="30" value="0" inputmode="numeric"></label>
+      <label class="k4">하 <input type="number" id="c0" min="0" max="30" value="0" inputmode="numeric"></label>
+      <label class="k1">중 <input type="number" id="c1" min="0" max="30" value="10" inputmode="numeric"></label>
+      <label class="k3">상 <input type="number" id="c2" min="0" max="30" value="0" inputmode="numeric"></label>
       <span id="ctot" class="ctot">총 10문제</span>
     </div>
   </div>
   <div class="row">
     <button class="main" id="gen">문제 만들기</button>
-    <button id="sub">제출하고 채점</button>
-    <button id="tog">정답 보기</button>
-    <button id="prt">인쇄</button>
+    <button id="sub" class="k4">제출하고 채점</button>
+    <button id="tog" class="k2">정답 보기</button>
+    <button id="prt" class="k1">인쇄</button>
   </div>
 </div>
 <section class="sheet" id="sheet">
@@ -4315,17 +4350,18 @@ const disp=x=>x.t==="alg"?x.dispS:x.t==="num"?x.exp.map(a=>fq(a,{dec:true})).joi
 /* 단원 선택: 학년 버튼 → 대단원 버튼 → 소단원 버튼(여러 개 선택). 선택은 대단원을 바꿔도 유지된다 */
 const gt=$("gt"),un=$("units");
 const kidsOf=box=>[...box.closest(".grp").querySelectorAll('input[data-lv="unit"]:not(:disabled)')];
-const setState=(box,kids)=>{const c=kids.filter(k=>k.checked).length;box.checked=kids.length>0&&c===kids.length;box.indeterminate=c>0&&c<kids.length};
+const setState=(box,kids)=>{const c=kids.filter(k=>k.checked).length;box.checked=kids.length>0&&c===kids.length;box.indeterminate=false};
 function syncUp(){un.querySelectorAll('input[data-lv="mid"]').forEach(b=>setState(b,kidsOf(b)));
   un.querySelectorAll(".majb").forEach(b=>{const n=un.querySelectorAll(`.pane[data-i="${b.dataset.i}"] input[data-lv="unit"]:checked`).length;b.querySelector("em").textContent=n||""})}
 function showMj(i){un.querySelectorAll(".majb").forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   un.querySelectorAll(".pane").forEach(p=>p.hidden=+p.dataset.i!==i)}
 function buildTree(){
+  const ks=Object.keys(TREE),off=ks.slice(0,ks.indexOf(gt.value)).reduce((a,g)=>a+Object.keys(TREE[g]).length,0);
   let h=`<legend>단원 선택 (여러 개 고르면 문제 수를 똑같이 나눠요)</legend><div class="majs" role="group" aria-label="단원">`,ps="";
   Object.entries(TREE[gt.value]).forEach(([mj,mids],i)=>{
     const r1=Object.values(mids).some(us=>us.some(u=>u[2]));
-    h+=`<button type="button" class="majb" data-i="${i}" aria-pressed="false"${r1?"":" disabled"}>${esc(mj)}<em></em></button>`;
-    ps+=`<div class="pane" data-i="${i}" hidden>`;
+    h+=`<button type="button" class="majb k${(off+i)%6}" data-i="${i}" aria-pressed="false"${r1?"":" disabled"}>${esc(mj)}<em></em></button>`;
+    ps+=`<div class="pane k${(off+i)%6}" data-i="${i}" hidden>`;
     for(const [md,us] of Object.entries(mids)){
       const r2=us.some(u=>u[2]);
       ps+=`<div class="grp"><div class="midh"><span>${esc(md)}</span><label class="all${r2?"":" off"}"><input type="checkbox" data-lv="mid"${r2?"":" disabled"}>전체</label></div><div class="ucs">`
