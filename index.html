@@ -133,40 +133,47 @@ li.ok .ans b{color:var(--ok)}
 #sres{display:none;margin:0 0 16px;padding:14px 16px;border-radius:16px;background:var(--tint);font-size:.92rem;white-space:pre-wrap}
 #sres.on{display:block}
 /* 가로(넓은 화면): 왼쪽 설정, 오른쪽 문제지 */
-/* 파스텔 색 묶음: k0 라벤더, k1 하늘, k2 살구, k3 장미, k4 민트, k5 청록 */
-:root{--k0:#6b5fd6;--kb0:#eeebfd;--k1:#2f7fd8;--kb1:#e5f0fd;--k2:#c2620c;--kb2:#fdeedd;--k3:#cf3f68;--kb3:#fde8ee;--k4:#178f69;--kb4:#e0f5ec;--k5:#14879a;--kb5:#ddf3f6;
---bgfx:radial-gradient(900px 520px at 0% 0%,#efeaff 0,transparent 62%),radial-gradient(800px 480px at 100% 0%,#e6f2ff 0,transparent 60%),radial-gradient(700px 520px at 50% 100%,#fdf0f4 0,transparent 60%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k0:#b6adf8;--kb0:#2b2654;--k1:#8fc1f6;--kb1:#1b2d47;--k2:#f3b071;--kb2:#3a2a18;--k3:#f49ab4;--kb3:#3d1f2b;--k4:#72dab3;--kb4:#173429;--k5:#72d2df;--kb5:#15343a;--bgfx:none}}
-:root[data-theme="dark"]{--k0:#b6adf8;--kb0:#2b2654;--k1:#8fc1f6;--kb1:#1b2d47;--k2:#f3b071;--kb2:#3a2a18;--k3:#f49ab4;--kb3:#3d1f2b;--k4:#72dab3;--kb4:#173429;--k5:#72d2df;--kb5:#15343a;--bgfx:none}
-.k0{--c:var(--k0);--cb:var(--kb0)}.k1{--c:var(--k1);--cb:var(--kb1)}.k2{--c:var(--k2);--cb:var(--kb2)}.k3{--c:var(--k3);--cb:var(--kb3)}.k4{--c:var(--k4);--cb:var(--kb4)}.k5{--c:var(--k5);--cb:var(--kb5)}
+/* 차분한 파스텔: 글자색은 기본 그대로, 배경과 테두리만 연하게. k0 라벤더, k1 하늘, k2 모래, k3 장미, k4 세이지, k5 안개 */
+:root{--kb0:#efeef6;--ks0:#e0ddf0;--k0:#b3aed6;--kb1:#ebf1f6;--ks1:#d9e5ef;--k1:#a9bfd3;--kb2:#f6f1ea;--ks2:#ece2d4;--k2:#cdbb9f;--kb3:#f6eef0;--ks3:#ecdde1;--k3:#cdafb8;--kb4:#edf3ef;--ks4:#dbe9df;--k4:#accab3;--kb5:#ebf3f3;--ks5:#d9e9e8;--k5:#a8cac8;
+--bgfx:radial-gradient(900px 520px at 0% 0%,#f2f1f8 0,transparent 62%),radial-gradient(800px 480px at 100% 0%,#eff4f8 0,transparent 60%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--kb0:#24232f;--ks0:#302e44;--k0:#6f6a99;--kb1:#1f2630;--ks1:#283444;--k1:#5f7a94;--kb2:#2a2620;--ks2:#3a3227;--k2:#8c7b62;--kb3:#2b2327;--ks3:#3a2d33;--k3:#8c6b75;--kb4:#202a24;--ks4:#2b3a30;--k4:#6a8a71;--kb5:#1f2a2a;--ks5:#293b3a;--k5:#628a88;--bgfx:none}}
+:root[data-theme="dark"]{--kb0:#24232f;--ks0:#302e44;--k0:#6f6a99;--kb1:#1f2630;--ks1:#283444;--k1:#5f7a94;--kb2:#2a2620;--ks2:#3a3227;--k2:#8c7b62;--kb3:#2b2327;--ks3:#3a2d33;--k3:#8c6b75;--kb4:#202a24;--ks4:#2b3a30;--k4:#6a8a71;--kb5:#1f2a2a;--ks5:#293b3a;--k5:#628a88;--bgfx:none}
+.k0{--c:var(--k0);--cb:var(--kb0);--cs:var(--ks0)}.k1{--c:var(--k1);--cb:var(--kb1);--cs:var(--ks1)}.k2{--c:var(--k2);--cb:var(--kb2);--cs:var(--ks2)}.k3{--c:var(--k3);--cb:var(--kb3);--cs:var(--ks3)}.k4{--c:var(--k4);--cb:var(--kb4);--cs:var(--ks4)}.k5{--c:var(--k5);--cb:var(--kb5);--cs:var(--ks5)}
 body{background:var(--bgfx),var(--bg);background-attachment:fixed}
 /* 학년 버튼 */
-.chip[class*=" k"]{background:var(--cb);color:var(--c);border-color:transparent}
-.chip[class*=" k"].on{background:var(--c);color:var(--paper);border-color:var(--c);box-shadow:0 4px 12px color-mix(in srgb,var(--c) 30%,transparent)}
+.chip[class*=" k"]{background:var(--cb);color:var(--ink);border-color:transparent}
+.chip[class*=" k"]:hover{border-color:var(--c);background:var(--cb)}
+.chip[class*=" k"].on{background:var(--cs);color:var(--ink);border-color:var(--c);box-shadow:none}
 /* 대단원 버튼 */
-.majb[class*=" k"]{background:var(--cb);color:var(--c);border:2px solid transparent}
-.majb[class*=" k"]:hover{border-color:color-mix(in srgb,var(--c) 35%,transparent)}
-.majb[class*=" k"].on{background:var(--paper);border-color:var(--c);color:var(--c);box-shadow:0 6px 16px color-mix(in srgb,var(--c) 18%,transparent)}
-.majb[class*=" k"] em{background:var(--c);color:var(--paper)}
+.majb[class*=" k"]{background:var(--cb);color:var(--ink);border:1.5px solid transparent}
+.majb[class*=" k"]:hover{border-color:var(--c);background:var(--cb)}
+.majb[class*=" k"].on{background:var(--cs);border-color:var(--c);color:var(--ink);box-shadow:none}
+.majb[class*=" k"] em{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1.5px var(--c)}
 .majb:disabled{background:var(--hover);color:var(--muted)}
-/* 소단원 버튼: 고른 대단원 색을 따라감 */
-.pane{padding:12px;border-radius:16px;background:color-mix(in srgb,var(--cb) 55%,transparent)}
-.pane .uc{border-color:color-mix(in srgb,var(--c) 22%,var(--line))}
-.pane .uc:hover{border-color:var(--c);color:var(--c)}
-.pane .uc:has(input:checked){background:var(--c);border-color:var(--c);color:var(--paper)}
-.pane .midh{color:var(--c)}
-.pane .all{color:var(--c)}
+/* 소단원 버튼: 고른 대단원 색을 아주 연하게 따라감 */
+.pane{padding:12px;border-radius:16px;background:var(--cb)}
+.pane .uc{background:var(--paper);border-color:var(--cs);color:var(--ink)}
+.pane .uc:hover{border-color:var(--c);color:var(--ink)}
+.pane .uc:has(input:checked){background:var(--cs);border-color:var(--c);color:var(--ink);font-weight:700}
+.pane .midh{color:var(--muted)}
+.pane .all{color:var(--ink)}
 .pane .all input{accent-color:var(--c)}
 /* 하·중·상 */
-.cnts label[class*="k"]{background:var(--cb);color:var(--c)}
+.cnts label[class*="k"]{background:var(--cb);color:var(--ink)}
 .cnts label[class*="k"] input:focus{border-color:var(--c)}
 /* 버튼 */
-button.main{background:linear-gradient(135deg,var(--k0),var(--k1));border-color:transparent;color:var(--paper)}
-button.main:hover{background:linear-gradient(135deg,var(--k0),var(--k1))}
-#sub,#tog,#prt{border-color:transparent;font-weight:700;background:var(--cb);color:var(--c)}
-#sub:hover,#tog:hover,#prt:hover{background:var(--cb);border-color:var(--c)}
-.ic{background:var(--kb0);color:var(--k0)}
-li::marker{color:var(--k0)}
+button.main{background:var(--ks0);border-color:var(--k0);color:var(--ink);box-shadow:none}
+button.main:hover{background:var(--ks0);filter:none;border-color:var(--ink)}
+#sub,#tog,#prt{border-color:transparent;font-weight:600;background:var(--cb);color:var(--ink)}
+#sub:hover,#tog:hover,#prt:hover{background:var(--cs);border-color:transparent}
+/* 그 밖의 색 글자도 기본 글자색으로 */
+.ic,.hi{background:var(--kb0);color:var(--ink)}
+.pill{color:var(--ink)}
+li::marker{color:var(--muted)}
+#res{background:var(--kb0);color:var(--ink)}
+.opt:has(input:checked){background:var(--kb0);border-color:var(--k0)}
+.opt input,.all input{accent-color:var(--k0)}
+.cnts input:focus{border-color:var(--k0)}
 @media print{body{background:#fff}}
 @media (min-width:980px){
 main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:0 24px;align-items:start}
