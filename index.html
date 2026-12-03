@@ -4356,7 +4356,7 @@ function syncUp(){un.querySelectorAll('input[data-lv="mid"]').forEach(b=>setStat
 function showMj(i){un.querySelectorAll(".majb").forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
   un.querySelectorAll(".pane").forEach(p=>p.hidden=+p.dataset.i!==i)}
 function buildTree(){
-  const ks=Object.keys(TREE),off=ks.slice(0,ks.indexOf(gt.value)).reduce((a,g)=>a+Object.keys(TREE[g]).length,0);
+  const ks=Object.keys(TREE).sort(),off=ks.slice(0,ks.indexOf(gt.value)).reduce((a,g)=>a+Object.keys(TREE[g]).length,0);
   let h=`<legend>단원 선택 (여러 개 고르면 문제 수를 똑같이 나눠요)</legend><div class="majs" role="group" aria-label="단원">`,ps="";
   Object.entries(TREE[gt.value]).forEach(([mj,mids],i)=>{
     const r1=Object.values(mids).some(us=>us.some(u=>u[2]));
