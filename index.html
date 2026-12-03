@@ -60,11 +60,32 @@ fieldset{margin:0;padding:6px 8px 8px;border:1px solid var(--line);border-radius
 .grp .grp{margin-left:18px}
 .grp>label b{font-weight:700}
 legend{padding:0 6px;font-size:.86rem;color:var(--muted)}
-#units .opt{border:0;padding:6px 10px;border-radius:10px}
-#units .opt:hover{background:var(--hover)}
-#units .opt:has(input:checked){background:var(--tint);color:var(--pen)}
-#units>.grp{padding:4px 0;border-bottom:1px solid var(--line)}
-#units>.grp:last-child{border-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:7px 13px;border-radius:999px;font-weight:700;border:1px solid var(--line2);background:var(--paper)}
+.chip.on{background:var(--pen);color:var(--pen-ink);border-color:var(--pen);box-shadow:0 4px 12px rgba(89,96,220,.22)}
+.chip.on:hover{background:var(--pen)}
+.chip:disabled{opacity:1;color:var(--muted);background:transparent;border:1px dashed var(--line2);font-weight:500;cursor:default}
+.chip small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#units{max-height:none;overflow:visible;gap:14px;padding:10px 12px 14px}
+.majs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.majb{position:relative;padding:10px 12px;border-radius:14px;text-align:left;font-weight:700;font-size:.92rem;line-height:1.35;background:var(--hover);border:1px solid var(--line)}
+.majb.on{background:var(--tint);border-color:var(--pen);color:var(--pen)}
+.majb.on:hover{background:var(--tint)}
+.majb em{position:absolute;top:-7px;right:-5px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--pen);color:var(--pen-ink);font-size:.72rem;line-height:20px;font-style:normal;font-weight:700;text-align:center}
+.majb em:empty{display:none}
+.pane{display:grid;gap:12px}
+.pane[hidden]{display:none}
+.midh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;font-size:.86rem;font-weight:700;color:var(--muted)}
+.all{display:flex;align-items:center;gap:5px;font-weight:600;color:var(--pen);cursor:pointer;font-size:.82rem}
+.all.off{opacity:.5;cursor:not-allowed}
+.all input{accent-color:var(--pen);margin:0}
+.ucs{display:flex;flex-wrap:wrap;gap:6px}
+.uc{position:relative;display:inline-flex;padding:8px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--paper);cursor:pointer;font-weight:600;font-size:.92rem;line-height:1.4;transition:background .15s,border-color .15s}
+.uc:hover{border-color:var(--pen-soft)}
+.uc input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.uc:has(input:checked){background:var(--pen);border-color:var(--pen);color:var(--pen-ink)}
+.uc:has(input:focus-visible){outline:3px solid var(--pen-soft);outline-offset:2px}
+.uc.off{opacity:.5;cursor:not-allowed}
 /* 문제지 */
 .sheet{background:var(--paper);border-radius:var(--r);padding:30px 30px 18px;box-shadow:var(--shadow);min-width:0}
 .sheet h1{font-size:1.3rem;font-weight:800;margin:0 0 2px;letter-spacing:-.03em}
@@ -116,7 +137,7 @@ li.ok .ans b{color:var(--ok)}
 main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:0 24px;align-items:start}
 .top,.hero{grid-column:1/-1}
 .ctl{position:sticky;top:20px;margin:0}
-.ctl fieldset{max-height:calc(100vh - 420px);min-height:180px}
+
 .stu main{max-width:860px;grid-template-columns:minmax(0,1fr)}
 .sheet{padding:34px 40px 22px}
 }
@@ -135,15 +156,14 @@ main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:
 </section>
 <div class="ctl">
   <p class="ch"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span>문제 설정</p>
-  <div class="row">
-    <select id="gt" aria-label="학년과 학기">
-      <option value="중1-1">중1-1</option>
-      <option value="중1-2">중1-2</option>
-      <option disabled>중2 (준비 중)</option>
-      <option disabled>중3 (준비 중)</option>
-      <option disabled>고1 (준비 중)</option>
-    </select>
+  <div class="chips" id="gtb" role="group" aria-label="학년과 학기">
+    <button type="button" class="chip on" data-g="중1-1" aria-pressed="true">중1-1</button>
+    <button type="button" class="chip" data-g="중1-2" aria-pressed="false">중1-2</button>
+    <button type="button" class="chip" disabled>중2<small>준비 중</small></button>
+    <button type="button" class="chip" disabled>중3<small>준비 중</small></button>
+    <button type="button" class="chip" disabled>고1<small>준비 중</small></button>
   </div>
+  <input type="hidden" id="gt" value="중1-1">
   <fieldset id="units"></fieldset>
   <div class="row">
     <div class="cnts" role="group" aria-label="난이도별 문제 수">
@@ -4292,29 +4312,36 @@ function parseQ(s){
   return Q(m[1]==="-"?-n:n,d)}
 const disp=x=>x.t==="alg"?x.dispS:x.t==="num"?x.exp.map(a=>fq(a,{dec:true})).join(", "):(x.t==="short"||x.t==="fac")?x.disp:((x.t==="mc"||x.t==="box")?C[x.ans]+" ":"")+x.opts[x.ans];
 
-/* 단원 선택: 대단원·중단원·소단원 모두 체크박스로 여러 개 선택 */
+/* 단원 선택: 학년 버튼 → 대단원 버튼 → 소단원 버튼(여러 개 선택). 선택은 대단원을 바꿔도 유지된다 */
 const gt=$("gt"),un=$("units");
 const kidsOf=box=>[...box.closest(".grp").querySelectorAll('input[data-lv="unit"]:not(:disabled)')];
 const setState=(box,kids)=>{const c=kids.filter(k=>k.checked).length;box.checked=kids.length>0&&c===kids.length;box.indeterminate=c>0&&c<kids.length};
-function syncUp(){un.querySelectorAll('input[data-lv="mid"],input[data-lv="maj"]').forEach(b=>setState(b,kidsOf(b)))}
+function syncUp(){un.querySelectorAll('input[data-lv="mid"]').forEach(b=>setState(b,kidsOf(b)));
+  un.querySelectorAll(".majb").forEach(b=>{const n=un.querySelectorAll(`.pane[data-i="${b.dataset.i}"] input[data-lv="unit"]:checked`).length;b.querySelector("em").textContent=n||""})}
+function showMj(i){un.querySelectorAll(".majb").forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  un.querySelectorAll(".pane").forEach(p=>p.hidden=+p.dataset.i!==i)}
 function buildTree(){
-  let first=true,h=`<legend>단원 선택 (여러 개 고르면 문제 수를 똑같이 나눠요)</legend>`;
-  for(const [mj,mids] of Object.entries(TREE[gt.value])){
+  let h=`<legend>단원 선택 (여러 개 고르면 문제 수를 똑같이 나눠요)</legend><div class="majs" role="group" aria-label="단원">`,ps="";
+  Object.entries(TREE[gt.value]).forEach(([mj,mids],i)=>{
     const r1=Object.values(mids).some(us=>us.some(u=>u[2]));
-    h+=`<div class="grp"><label class="opt${r1?"":" off"}"><input type="checkbox" data-lv="maj"${r1?"":" disabled"}><b>${esc(mj)}</b></label>`;
+    h+=`<button type="button" class="majb" data-i="${i}" aria-pressed="false"${r1?"":" disabled"}>${esc(mj)}<em></em></button>`;
+    ps+=`<div class="pane" data-i="${i}" hidden>`;
     for(const [md,us] of Object.entries(mids)){
       const r2=us.some(u=>u[2]);
-      h+=`<div class="grp"><label class="opt${r2?"":" off"}"><input type="checkbox" data-lv="mid"${r2?"":" disabled"}><span>${esc(md)}</span></label><div class="grp">`
-        +us.map(([id,nm,rd])=>{const chk=false;
-          return `<label class="opt${rd?"":" off"}"><input type="checkbox" data-lv="unit" value="${id}"${rd?"":" disabled"}${chk?" checked":""}><span>${esc(nm)}${rd?"":" (준비 중)"}</span></label>`}).join("")
+      ps+=`<div class="grp"><div class="midh"><span>${esc(md)}</span><label class="all${r2?"":" off"}"><input type="checkbox" data-lv="mid"${r2?"":" disabled"}>전체</label></div><div class="ucs">`
+        +us.map(([id,nm,rd])=>`<label class="uc${rd?"":" off"}"><input type="checkbox" data-lv="unit" value="${id}"${rd?"":" disabled"}><span>${esc(nm.replace(/^\d+\.\s*/,""))}${rd?"":" (준비 중)"}</span></label>`).join("")
         +`</div></div>`}
-    h+=`</div>`}
-  un.innerHTML=h;syncUp()}
+    ps+=`</div>`});
+  un.innerHTML=h+`</div>`+ps;
+  const first=[...un.querySelectorAll(".majb")].find(b=>!b.disabled);showMj(first?+first.dataset.i:0);syncUp()}
 const updTot=()=>{const t=[0,1,2].reduce((a,i)=>a+Math.max(0,Math.min(30,Math.floor(+$("c"+i).value)||0)),0);$("ctot").textContent="총 "+t+"문제"};[0,1,2].forEach(i=>$("c"+i).addEventListener("input",updTot));
 un.addEventListener("change",e=>{const t=e.target;
-  if(t.dataset.lv==="maj"||t.dataset.lv==="mid")kidsOf(t).forEach(k=>k.checked=t.checked);
+  if(t.dataset.lv==="mid")kidsOf(t).forEach(k=>k.checked=t.checked);
   syncUp()});
-gt.onchange=buildTree;buildTree();
+un.addEventListener("click",e=>{const b=e.target.closest(".majb");if(b&&!b.disabled)showMj(+b.dataset.i)});
+$("gtb").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b||b.disabled||b.dataset.g===gt.value)return;
+  gt.value=b.dataset.g;$("gtb").querySelectorAll(".chip").forEach(c=>{const on=c===b;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)});buildTree()});
+buildTree();
 
 function render(){
   $("list").innerHTML=cur.map((x,i)=>`<li data-i="${i}"><div class="q">${rich(x.q)}</div>${x.fig?`<div class="fig">${x.fig}</div>`:""}`+
