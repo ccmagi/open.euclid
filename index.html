@@ -80,6 +80,7 @@ legend{padding:0 6px;font-size:.86rem;color:var(--muted)}
 .all.off{opacity:.5;cursor:not-allowed}
 .all input{accent-color:var(--pen);margin:0}
 .ucs{display:flex;flex-wrap:wrap;gap:6px}
+.pnote{margin:0 2px;font-size:.85rem;color:var(--muted)}
 .mdt{margin:6px 2px -4px;font-size:.92rem;font-weight:800;color:var(--ink)}
 .mdt:first-child{margin-top:0}
 .uc small{margin-left:6px;font-size:.74rem;font-weight:600;opacity:.6;align-self:center}
@@ -224,8 +225,10 @@ main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:
   <div class="chips" id="gtb" role="group" aria-label="학년과 학기">
     <button type="button" class="chip k0 on" data-g="중1-1" aria-pressed="true">중1-1</button>
     <button type="button" class="chip k1" data-g="중1-2" aria-pressed="false">중1-2</button>
-    <button type="button" class="chip" disabled>중2<small>준비 중</small></button>
-    <button type="button" class="chip" disabled>중3<small>준비 중</small></button>
+    <button type="button" class="chip k2" data-g="중2-1" aria-pressed="false">중2-1<small>준비 중</small></button>
+    <button type="button" class="chip k3" data-g="중2-2" aria-pressed="false">중2-2<small>준비 중</small></button>
+    <button type="button" class="chip k4" data-g="중3-1" aria-pressed="false">중3-1<small>준비 중</small></button>
+    <button type="button" class="chip k5" data-g="중3-2" aria-pressed="false">중3-2<small>준비 중</small></button>
     <button type="button" class="chip" disabled>고1<small>준비 중</small></button>
   </div>
   <input type="hidden" id="gt" value="중1-1">
@@ -4486,7 +4489,49 @@ for(const k of Object.keys(U)){const f=U[k];U[k]=lv=>{for(let i=0;i<500;i++){con
 const TOCS={"u01":[["a","소수와 합성수",{"하":["GA하0","GA하1","GA하2","GA하3","GA하4"],"중":["GA중0","GA중1","GA중2","GA중3","GA중4","GA중5","eratos","multi"],"상":["GA상1","GA상2","GA상3","GA상4","GA상6","GA상7","GA상8"]}],["b","거듭제곱 표현",{"하":["GB하0","GB하5","GB하6","GB하7"],"중":["GB중2"],"상":[]}],["c","소인수분해 방법",{"하":["GB하1","GB하2","GB하3","GB하4"],"중":["GB중0","GB중1","GB중3","GB중4","GB중5","GB중6","facexp"],"상":["GB상1","GB상3","GB상4","fac0","factk"]}],["d","약수와 약수의 개수",{"하":["divs"],"중":["GB중10","a","dc3","dlist","dfac","oddyak"],"상":["divmult","GB상5","dexp","smallD","GB상2","dcount","d6","GA상0","GA상5"]}],["e","제곱인 수 만들기",{"하":[],"중":[],"상":["sq","GB상0","sqsum"]}],["f","약수와 배수(복습)",{"하":["multcnt","yakbae","multmax"],"중":["dig4","digdiv","multnot"],"상":["dig59"]}]],"u02":[["a","공약수와 최대공약수",{"하":["GC하0","GC하2","cds"],"중":["GC중0","cdiv","cdg","gcd3","reduce"],"상":[]}],["b","서로소",{"하":["GC하3","GC하5"],"중":["coprimecnt"],"상":["irredcnt"]}],["c","공배수와 최소공배수",{"하":["GC하1","GC하7"],"중":["GC중1","GC중2","GC중3","m3","cmmax","commonden"],"상":["GC상2","GC상4"]}],["d","소인수분해를 이용한 최대공약수·최소공배수",{"하":["pfmc"],"중":["pfmc","GC중4"],"상":["lcmunk"]}],["e","최대공약수와 최소공배수의 관계",{"하":[],"중":["GC중7","ratio","multi"],"상":["GC상3","ratioL","gcdlcmsum","glpairs","gcdsum"]}],["f","최대공약수의 활용",{"하":[],"중":["tile","cube","rem","share"],"상":["distrib","remshort","posts"]}],["g","최소공배수의 활용",{"하":[],"중":["brick2","gear","bus"],"상":["gear3","brick3","bus3","rem3","remsame2","minthree","fracmul"]}]],"u03":[["a","양수와 음수",{"하":["ctxsign","opp","GD하1"],"중":[],"상":[]}],["b","정수와 유리수 체계",{"하":["GD하0","GD하2"],"중":["classcnt","nonint","multi"],"상":[]}],["c","수직선과 절댓값",{"하":["abs","abs2","absmc"],"중":["abscnt2","move","mid","absc","oddabs","absdiff","dist","diffabs","abscnt","absAB","near","nlread","mankum","pm","maxab"],"상":["line6","absxy","midprod","third","symnum","sumMax","abc3"]}],["d","수의 대소 관계",{"하":["GD하5","GD하6"],"중":["absorder","order","cnt-half"],"상":["ord3","orderx","btwn","tri3prod","prodmax"]}],["e","부등호의 사용",{"하":["ineq1","ineq2","range"],"중":["intcond"],"상":["bcount"]}]],"u04":[["a","부호가 같은 수의 덧셈",{"하":["expr:same"],"중":["expr:same"],"상":[]}],["b","부호가 다른 수의 덧셈",{"하":["expr:diff"],"중":["expr:diff"],"상":[]}],["c","덧셈의 계산 법칙",{"하":["GE하3","GE하5"],"중":["multi"],"상":[]}],["d","두 수의 뺄셈",{"하":["expr:sub"],"중":["expr:sub","unk1","wrongop"],"상":[]}],["e","덧셈과 뺄셈의 혼합 계산",{"하":["GE하2"],"중":["expr:addsub","temp","nlprod","quiz","cntAB","unk2"],"상":["altsum","absdiff","wrongrat","pmsum","tri"]}],["f","부호가 생략된 수의 혼합 계산",{"하":["expr:omit"],"중":["expr:omit"],"상":[]}]],"u05":[["a","두 수의 곱셈",{"하":["expr:mul2"],"중":[],"상":[]}],["b","곱셈의 계산 법칙",{"하":["GF하5"],"중":["multi"],"상":[]}],["c","세 수 이상의 곱셈",{"하":["mcprod","GF하2"],"중":["expr:mul3"],"상":["signcase","signmc"]}],["d","거듭제곱의 계산",{"하":[],"중":["expr:pow","powmc","powmix","powchain","powsign","altsum","pm1"],"상":["altsq","altpow"]}],["e","분배법칙",{"하":[],"중":["expr:distrib"],"상":[]}],["f","두 수의 나눗셈",{"하":["expr:div2","recip"],"중":[],"상":[]}],["g","역수를 이용한 나눗셈",{"하":[],"중":["expr:divrecip","wrongmul"],"상":[]}],["h","곱셈과 나눗셈의 혼합 계산",{"하":[],"중":["expr:muldiv","muldivmc"],"상":["xyz","AB"]}],["i","덧셈, 뺄셈, 곱셈, 나눗셈의 혼합 계산",{"하":[],"중":["expr:mix","mix","mix2","newop","newop2","wrongadd"],"상":["newop3","cards","partial","iter","telesc","absop","pq"]}]]};
 
 /* 교과서 목차(중1-1) */
-const TREE={"중1-2":{
+/* 중2·중3: 2022 개정 목차(https://math-cafe.tistory.com/9). 문제는 아직 없어 모두 준비 중(ready 0). id는 m2xx·m3xx */
+const TREE={"중2-1":{
+ "Ⅰ 수와 계산":{
+  "[1] 유리수와 순환소수":[["m201","01. 유리수와 순환소수",0]],
+  "[2] 식의 계산":[["m202","01. 지수법칙",0],["m203","02. 단항식의 계산",0],["m204","03. 다항식의 계산",0]]},
+ "Ⅱ 부등식과 연립방정식":{
+  "[1] 일차부등식":[["m205","01. 부등식의 해와 그 성질",0],["m206","02. 일차부등식의 풀이",0],["m207","03. 일차부등식의 활용",0]],
+  "[2] 연립일차방정식":[["m208","01. 미지수가 2개인 연립일차방정식",0],["m209","02. 연립방정식의 풀이",0],["m210","03. 연립방정식의 활용",0]]},
+ "Ⅲ 일차함수":{
+  "[1] 일차함수와 그 그래프":[["m211","01. 함수",0],["m212","02. 일차함수와 그 그래프",0],["m213","03. 일차함수의 그래프의 성질과 식",0],["m214","04. 일차함수의 활용",0]],
+  "[2] 일차함수와 일차방정식의 관계":[["m215","01. 일차함수와 일차방정식",0],["m216","02. 일차함수의 그래프와 연립일차방정식",0]]}},
+"중2-2":{
+ "Ⅳ 도형의 성질":{
+  "[1] 삼각형의 성질":[["m217","01. 삼각형의 성질",0]],
+  "[2] 사각형의 성질":[["m218","01. 사각형의 성질",0]]},
+ "Ⅴ 도형의 닮음과 피타고라스 정리":{
+  "[1] 도형의 닮음":[["m219","01. 도형의 닮음",0]],
+  "[2] 피타고라스 정리":[["m220","01. 피타고라스 정리",0]]},
+ "Ⅵ 확률":{
+  "[1] 경우의 수":[["m221","01. 경우의 수",0]],
+  "[2] 확률":[["m222","01. 확률",0]]}},
+"중3-1":{
+ "Ⅰ 실수와 그 계산":{
+  "[1] 제곱근과 실수":[["m301","01. 제곱근의 뜻과 성질",0],["m302","02. 무리수와 실수",0]],
+  "[2] 근호를 포함한 식의 계산":[["m303","01. 근호를 포함한 식의 곱셈과 나눗셈",0],["m304","02. 근호를 포함한 식의 덧셈과 뺄셈",0]]},
+ "Ⅱ 인수분해와 이차방정식":{
+  "[1] 다항식의 곱셈":[["m305","01. 곱셈 공식",0],["m306","02. 곱셈 공식의 활용",0]],
+  "[2] 인수분해":[["m307","01. 인수분해 공식",0],["m308","02. 인수분해 공식의 응용",0]],
+  "[3] 이차방정식":[["m309","01. 이차방정식과 그 해",0],["m310","02. 이차방정식의 풀이",0],["m311","03. 이차방정식의 활용",0]]},
+ "Ⅲ 이차함수":{
+  "[1] 이차함수와 그 그래프":[["m312","01. 이차함수의 뜻",0],["m313","02. 이차함수 y = ax²의 그래프",0],["m314","03. 이차함수 y = a(x − p)² + q의 그래프",0]],
+  "[2] 이차함수 y = ax² + bx + c의 그래프":[["m315","01. 이차함수 y = ax² + bx + c의 그래프",0],["m316","02. 이차함수의 식 구하기",0],["m317","03. 이차함수의 최댓값과 최솟값",0]]}},
+"중3-2":{
+ "Ⅳ 삼각비":{
+  "[1] 삼각비":[["m318","01. 삼각비",0]],
+  "[2] 삼각비의 활용":[["m319","01. 삼각비의 활용",0]]},
+ "Ⅴ 원의 성질":{
+  "[1] 원과 직선":[["m320","01. 원과 직선",0]],
+  "[2] 원주각":[["m321","01. 원주각",0]]},
+ "Ⅵ 통계":{
+  "[1] 산포도":[["m322","01. 산포도",0]],
+  "[2] 상자그림과 산점도":[["m323","01. 상자그림과 산점도",0]]}},
+"중1-2":{
  "Ⅳ 기본도형":{
   "[1] 점, 선, 면, 각":[["u15","01. 점, 선, 면",1],["u16","02. 각",1]],
   "[2] 위치 관계":[["u17","01. 점, 직선, 평면의 위치 관계",1],["u18","02. 평행선의 성질",1]]},
@@ -4544,8 +4589,8 @@ function buildTree(){
   let h=`<legend>단원 선택 (여러 개 고르면 문제 수를 똑같이 나눠요)</legend><div class="majs" role="group" aria-label="단원">`,ps="";
   Object.entries(TREE[gt.value]).forEach(([mj,mids],i)=>{
     const r1=Object.values(mids).some(us=>us.some(u=>u[2]));
-    h+=`<button type="button" class="majb k${(off+i)%6}" data-i="${i}" aria-pressed="false"${r1?"":" disabled"}>${esc(mj)}<em></em></button>`;
-    ps+=`<div class="pane k${(off+i)%6}" data-i="${i}" hidden>`;
+    h+=`<button type="button" class="majb k${(off+i)%6}" data-i="${i}" aria-pressed="false"${r1?"":` title="준비 중"`}>${esc(mj)}<em></em></button>`;
+    ps+=`<div class="pane k${(off+i)%6}" data-i="${i}" hidden>`+(r1?"":`<p class="pnote">이 단원 문제는 준비 중이에요. 목차만 먼저 보여 드려요.</p>`);
     const chip=(id,nm,rd,note="")=>`<label class="uc${rd?"":" off"}"><input type="checkbox" data-lv="unit" value="${id}"${rd?"":" disabled"}><span>${esc(nm.replace(/^\d+\.\s*/,""))}${rd?note:" (준비 중)"}</span></label>`;
     const grp=(title,inner,r2)=>`<div class="grp"><div class="midh"><span>${esc(title)}</span><label class="all${r2?"":" off"}"><input type="checkbox" data-lv="mid"${r2?"":" disabled"}>전체</label></div><div class="ucs">${inner}</div></div>`;
     for(const [md,us] of Object.entries(mids)){
