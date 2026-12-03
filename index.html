@@ -1159,7 +1159,7 @@ module.exports = QRCode;
 };
 const req=p=>{const n=p.replace(/^.*\//,"");if(!M[n]){const m={exports:{}};M[n]=m;defs[n](m,req)}return M[n].exports};
 return{QRCode:req("index"),L:req("QRErrorCorrectLevel").M}})();
-const SEM2=new Set(["u15","u16","u17","u18","u19","u20","u21","u22","u23","u24","u25","u26","u27","u28","u29","u30","u31","u32","u33","u34","u35","u36","u38"]);const GV="2",LVK=["하","중","상"];
+const SEM2=new Set(["u15","u16","u17","u18","u19","u20","u21","u22","u23","u24","u25","u26","u27","u28","u29","u30","u31","u32","u33","u34","u35","u36","u38"]);const GV="3",LVK=["하","중","상"];
 function seedRng(s){let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 const pick=a=>a[R(0,a.length-1)];
@@ -3037,7 +3037,7 @@ const G28={
  ()=>{const a=pick(RPD);const b=RPD.filter(z=>z.E===a.E&&z.n!==a.n)[0];const q=R(0,1)?"모서리의 개수":"꼭짓점의 개수";if(!b)return null;return mcFrom(`다음 중 ${a.n}와 모서리의 개수가 같은 정다면체는?`,b.n,RPD.map(z=>z.n).filter(z=>z!==a.n&&z!==b.n).concat(["정십면체","정십육면체"]),`${a.n}와 ${b.n}의 모서리는 각각 ${a.E}개로 같다.`,{kind:"sameE"})},
  ()=>{const sel=pick([["정삼각형",3,"정사면체"],["정삼각형",4,"정팔면체"],["정삼각형",5,"정이십면체"],["정사각형",3,"정육면체"],["정오각형",3,"정십이면체"]]);return mcFrom(`한 꼭짓점에 ${sel[0]}이 ${sel[1]}개 모인 정다면체는?`,sel[2],RPD.map(z=>z.n),`정답은 ${sel[2]}이다.`,{kind:"rpcond"})},
  ()=>{const r=pick(RPD.filter(z=>z.sh==="정삼각형"));return num(`면이 모두 정삼각형인 정다면체에서 꼭짓점의 개수가 ${r.V}개일 때, 모서리의 개수를 구하시오.`,[Qi(r.E)],`꼭짓점이 ${r.V}개이고 면이 정삼각형인 정다면체는 ${r.n}이므로 모서리는 ${r.E}개이다.`,{kind:"triE",nm:r.n})},
- ()=>{const r=pick(RPD),k=R(0,2);const q=["면의 개수와 꼭짓점의 개수의 합","모서리의 개수와 꼭짓점의 개수의 차(모서리 − 꼭짓점)","면의 개수에서 꼭짓점의 개수를 뺀 값의 절댓값"][k],v=[r.F+r.V,r.E-r.V,Math.abs(r.F-r.V)][k];return num(`${r.n}에서 ${q}를 구하시오.`,[Qi(v)],`${r.n}는 면 ${r.F}개, 모서리 ${r.E}개, 꼭짓점 ${r.V}개이므로 답은 ${v}이다.`,{kind:"rpcalc",nm:r.n,k})}
+ ()=>{const r=pick(RPD),k=R(0,2);const q=["면의 개수와 꼭짓점의 개수의 합","모서리의 개수와 꼭짓점의 개수의 차(모서리 − 꼭짓점)","면의 개수에서 꼭짓점의 개수를 뺀 값의 절댓값"][k],v=[r.F+r.V,r.E-r.V,Math.abs(r.F-r.V)][k];return num(`${r.n}에서 ${q}${k===1?"를":"을"} 구하시오.`,[Qi(v)],`${r.n}는 면 ${r.F}개, 모서리 ${r.E}개, 꼭짓점 ${r.V}개이므로 답은 ${v}이다.`,{kind:"rpcalc",nm:r.n,k})}
 ],
 상:[
  ()=>{const r=pick(RPD);return num(`꼭짓점의 개수가 ${r.V}개, 면의 개수가 ${r.F}개인 다면체의 모서리의 개수를 오일러의 공식(꼭짓점 − 모서리 + 면 = 2)으로 구하시오.`,[Qi(r.E)],`${r.V} − e + ${r.F} = 2에서 e = ${r.E}이다.`,{kind:"euler",nm:r.n})},
@@ -4303,6 +4303,76 @@ G32.중.push(
  ()=>{const r=R(1,10);const n=1256*r*r;return num(`반지름의 길이가 ${r} cm인 공 모양 풍선의 겉넓이는 몇 cm²인지 구하시오. (단, 원주율은 3.14로 계산하고 단위는 쓰지 않는다)`,[Q(n,100)],`겉넓이는 4 × 3.14 × ${_sq23(r)} = ${_dec23(n,100)}(cm²)이다.`,{kind:"sph314",r,fig:sphFig(r)})},
  ()=>{const [r,c,h]=pick(_rise23);return num(`밑면의 반지름의 길이가 ${c} cm인 원기둥 모양의 그릇에 물이 들어 있다. 이 그릇에 반지름의 길이가 ${r} cm인 쇠공을 넣었더니 쇠공이 물에 완전히 잠기고 물의 높이가 h cm만큼 올라갔다. h의 값을 구하시오. (단, 물은 넘치지 않고 그릇의 두께는 생각하지 않는다)`,[Qi(h)],`올라간 물의 부피는 쇠공의 부피 ⟦4|3⟧π × ${_cu23(r)} = ${_fr23(4*r**3,3)}π(cm³)와 같다. π × ${_sq23(c)} × h = ${_fr23(4*r**3,3)}π이므로 h = ${h}이다.`,{kind:"rise",r,c,h})},
  ()=>{const v=R(0,1),a=v?2*R(1,6):R(2,14);return num(`그림과 같이 한 모서리의 길이가 ${a} cm인 정육면체 안에 구가 꼭 맞게 들어 있다. 이 구의 ${v?"부피":"겉넓이"}를 bπ ${v?"cm³":"cm²"}라 할 때, b의 값을 구하시오.`,[v?Q(a**3,6):Qi(a*a)],`구의 지름이 정육면체의 한 모서리의 길이와 같으므로 반지름의 길이는 ${_half23(a)} cm이다. ${v?`부피는 ⟦4|3⟧π × (${_half23(a)})³ = ${_fr23(a**3,6)}π(cm³)`:`겉넓이는 4π × (${_half23(a)})² = ${a*a}π(cm²)`}이다.`,{kind:v?"cubeinV":"cubeinS",a,v,fig:_cube23(a)})}
+);
+
+/* ───── add24: 정다면체(u28) 상 보강 ───── */
+const _q24={"정삼각형":3,"정사각형":4,"정오각형":5};
+const _dual24={"정사면체":"정사면체","정육면체":"정팔면체","정팔면체":"정육면체","정십이면체":"정이십면체","정이십면체":"정십이면체"};
+const _fr24=(n,d)=>{const q=Q(n,d);return q[1]===1?""+q[0]:`⟦${q[0]}|${q[1]}⟧`};
+/* 정육면체 전개도 접기: 정육면체를 칸 위로 굴려 각 칸이 어느 면이 되는지 구한다. 면 번호 0~5, 마주 보는 면은 (k, k^1) */
+const _fold24=cells=>{const key=(c,r)=>c+","+r,idx={};cells.forEach((p,i)=>idx[key(p[0],p[1])]=i);
+ const st=cells.map(()=>null);st[0]=[0,1,2,3,4,5];const Qu=[0];
+ const mv=[[1,0,s=>[s[4],s[5],s[2],s[3],s[1],s[0]]],[-1,0,s=>[s[5],s[4],s[2],s[3],s[0],s[1]]],[0,1,s=>[s[3],s[2],s[0],s[1],s[4],s[5]]],[0,-1,s=>[s[2],s[3],s[1],s[0],s[4],s[5]]]];
+ while(Qu.length){const i=Qu.shift();const [c,r]=cells[i];for(const [dc,dr,f] of mv){const j=idx[key(c+dc,r+dr)];if(j===undefined||st[j])continue;st[j]=f(st[i]);Qu.push(j)}}
+ if(st.some(s=>!s))return null;const face=st.map(s=>s[0]);return new Set(face).size===6?face:null};
+const _net24=()=>{for(let t=0;t<500;t++){const S=[[0,0]],has=new Set(["0,0"]);while(S.length<6){const [c,r]=pick(S);const [dc,dr]=pick([[1,0],[-1,0],[0,1],[0,-1]]);const k=(c+dc)+","+(r+dr);if(has.has(k))continue;has.add(k);S.push([c+dc,r+dr])}
+ if(S.some(([c,r])=>has.has((c+1)+","+r)&&has.has(c+","+(r+1))&&has.has((c+1)+","+(r+1))))continue;
+ const c0=Math.min(...S.map(p=>p[0])),r0=Math.min(...S.map(p=>p[1]));const cells=S.map(([c,r])=>[c-c0,r-r0]);const face=_fold24(cells);if(face)return{cells,face}}return null};
+const _netFig24=(cells,labs)=>{const s=40,W=Math.max(...cells.map(p=>p[0]))+1,H=Math.max(...cells.map(p=>p[1]))+1;let b="";cells.forEach(([c,r],i)=>{b+=`<rect x="${12+c*s}" y="${12+r*s}" width="${s}" height="${s}"/>`+labH(12+c*s+s/2,12+r*s+s/2+5,labs[i])});return svgWrap(W*s+24,H*s+24,b)};
+/* 색칠한 정육면체 그림: 앞면·오른쪽 옆면은 항상 칠함, 윗면은 mode>=5일 때 칠함 */
+const _paintFig24=(n,mode)=>{const S=120,u=S/n,x0=30,y0=70,dx=54,dy=-42;const L=(a,b,c,d)=>`<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${c.toFixed(1)}" y2="${d.toFixed(1)}"/>`;const sf='fill="currentColor" fill-opacity=".14"';let g="";
+ g+=`<polygon points="${x0},${y0} ${x0+S},${y0} ${x0+S},${y0+S} ${x0},${y0+S}" ${sf}/>`;
+ g+=`<polygon points="${x0+S},${y0} ${x0+S+dx},${y0+dy} ${x0+S+dx},${y0+S+dy} ${x0+S},${y0+S}" ${sf}/>`;
+ g+=`<polygon points="${x0},${y0} ${x0+dx},${y0+dy} ${x0+S+dx},${y0+dy} ${x0+S},${y0}" ${mode>=5?sf:""}/>`;
+ for(let i=0;i<=n;i++){const t=i/n;g+=L(x0+i*u,y0,x0+i*u,y0+S)+L(x0,y0+i*u,x0+S,y0+i*u)+L(x0+i*u,y0,x0+i*u+dx,y0+dy)+L(x0+t*dx,y0+t*dy,x0+S+t*dx,y0+t*dy)+L(x0+S+t*dx,y0+t*dy,x0+S+t*dx,y0+S+t*dy)+L(x0+S,y0+i*u,x0+S+dx,y0+i*u+dy)}
+ return svgWrap(230,206,g)};
+const _paint24=(n,mode)=>{const c=[0,0,0,0];for(let x=0;x<n;x++)for(let y=0;y<n;y++)for(let z=0;z<n;z++){let k=0;if(x===0)k++;if(x===n-1)k++;if(y===0)k++;if(y===n-1)k++;if(mode>=5&&z===n-1)k++;if(mode===6&&z===0)k++;c[k]++}return c};
+/* 정다면체 설명 문장(옳고 그름은 계산으로 정함) */
+const _stm24=()=>{const a=pick(RPD),b=pick(RPD.filter(z=>z!==a)),q=_q24[a.sh],ang=180*(q-2)/q;const t=R(0,5);
+ if(t===0)return{s:`${a.n}의 꼭짓점의 개수는 ${b.n}의 면의 개수와 같다.`,v:a.V===b.F,t,a:a.n,b:b.n,why:`${a.n}의 꼭짓점은 ${a.V}개, ${b.n}의 면은 ${b.F}개이다.`};
+ if(t===1)return{s:`${a.n}와 ${b.n}는 모서리의 개수가 같다.`,v:a.E===b.E,t,a:a.n,b:b.n,why:`모서리는 ${a.n} ${a.E}개, ${b.n} ${b.E}개이다.`};
+ if(t===2){const x=pick([3,4,5]);return{s:`${a.n}는 한 꼭짓점에 모인 면의 개수가 ${x}개이다.`,v:x===a.p,t,a:a.n,x,why:`${a.n}는 한 꼭짓점에 면이 ${a.p}개 모인다.`}}
+ if(t===3){const x=a.F+a.V+pick([0,0,-2,2,4]);return{s:`${a.n}의 면의 개수와 꼭짓점의 개수의 합은 ${x}이다.`,v:x===a.F+a.V,t,a:a.n,x,why:`${a.n}는 면 ${a.F}개, 꼭짓점 ${a.V}개이므로 합은 ${a.F+a.V}이다.`}}
+ if(t===4){const c=pick(RPD);return{s:`${a.n}의 각 면의 중심을 꼭짓점으로 하는 정다면체는 ${c.n}이다.`,v:_dual24[a.n]===c.n,t,a:a.n,b:c.n,why:`${a.n}의 각 면의 중심을 이으면 ${_dual24[a.n]}가 된다.`}}
+ const x=pick([a.p*ang,a.p*ang,(a.p+1)*ang,360,(a.p-1)*ang]);return{s:`${a.n}의 한 꼭짓점에 모인 각의 크기의 합은 ${x}°이다.`,v:x===a.p*ang,t,a:a.n,x,why:`${a.sh}의 한 내각은 ${ang}°이고 한 꼭짓점에 ${a.p}개 모이므로 ${a.p*ang}°이다.`}};
+
+G28.상.push(
+ /* 전개도: 마주 보는 면 */
+ _nn(()=>{const N=_net24();if(!N)return null;const L=sh(["A","B","C","D","E","F"]);const i=R(0,5);const j=N.face.indexOf(N.face[i]^1);const word=pick(["마주 보는","평행한"]);
+  const nb=L.filter((_,k)=>k!==i&&k!==j);const x=mcFrom(`그림과 같은 전개도로 정육면체를 만들 때, 면 ${L[i]}와 ${word} 면은?`,L[j],nb,`전개도를 접으면 면 ${nb.slice().sort().join(", ")}는 모두 면 ${L[i]}와 모서리를 공유하고, 면 ${L[j]}만 면 ${L[i]}와 만나지 않는다. 따라서 면 ${L[i]}와 ${word} 면은 ${L[j]}이다.`,{kind:"netopp",cells:N.cells,lab:L,i});if(!x)return null;x.fig=_netFig24(N.cells,L);return x}),
+ /* 전개도: 주사위 (마주 보는 면의 합 7) */
+ _nn(()=>{const N=_net24();if(!N)return null;const f=N.face,val=[];const ns=sh([1,2,3]);[0,2,4].forEach((id,k)=>{const a=ns[k];if(R(0,1)){val[id]=a;val[id+1]=7-a}else{val[id]=7-a;val[id+1]=a}});
+  const m=R(2,3);const hid=sh([0,2,4]).slice(0,m).map(p=>p+R(0,1));const names=["A","B","C"].slice(0,m);const labs=f.map(id=>{const h=hid.indexOf(id);return h>=0?names[h]:String(val[id])});
+  const vs=hid.map(id=>val[id]);const op=m===2?pick(["+","×"]):"+";const ans=op==="+"?vs.reduce((a,b)=>a+b,0):vs[0]*vs[1];const expr=names.join(op==="+"?" + ":" × ");
+  const x=num(`그림은 정육면체 모양의 주사위의 전개도이다. 주사위에서 마주 보는 두 면에 적힌 수의 합이 7일 때, ${expr}의 값을 구하시오.`,[Qi(ans)],`전개도를 접으면 ${hid.map((id,k)=>`${names[k]}의 맞은편 면은 ${val[id^1]}이므로 ${names[k]} = ${val[id]}`).join(", ")}이다. 따라서 ${expr} = ${ans}이다.`,{kind:"netdice",cells:N.cells,labs,op,ans});x.fig=_netFig24(N.cells,labs);return x}),
+ /* 전개도: 마주 보는 면의 합이 모두 같음 (합을 먼저 찾아야 함) */
+ _nn(()=>{const N=_net24();if(!N)return null;const f=N.face,S=R(10,24),used=new Set(),val=[];for(const id of [0,2,4]){let a=0;for(let t=0;t<60;t++){const c=R(1,S-1);if(!used.has(c)&&!used.has(S-c)&&c!==S-c){a=c;break}}if(!a)return null;used.add(a);used.add(S-a);val[id]=a;val[id+1]=S-a}
+  const pr=sh([0,2,4]);const hx=pr[0]+R(0,1),hy=pr[1]+R(0,1);const labs=f.map(id=>id===hx?"x":id===hy?"y":String(val[id]));const ask=pick(["x + y","x × y","x − y","y − x"]);const X=val[hx],Y=val[hy];
+  const ans=ask==="x + y"?X+Y:ask==="x × y"?X*Y:ask==="x − y"?X-Y:Y-X;if(ans<=0)return null;
+  const x=num(`그림과 같은 전개도로 정육면체를 만들었더니 마주 보는 두 면에 적힌 수의 합이 모두 같았다. ${ask}의 값을 구하시오.`,[Qi(ans)],`x, y가 없는 마주 보는 두 면은 ${val[pr[2]]}, ${val[pr[2]+1]}이므로 마주 보는 두 면의 합은 ${S}이다. x의 맞은편은 ${val[hx^1]}, y의 맞은편은 ${val[hy^1]}이므로 x = ${X}, y = ${Y}이다. 따라서 ${ask} = ${ans}이다.`,{kind:"netsum",cells:N.cells,labs,ask,ans});x.fig=_netFig24(N.cells,labs);return x}),
+ /* 색칠한 정육면체 자르기 */
+ _nn(()=>{const n=R(3,7),mode=pick([6,6,5,4]);const c=_paint24(n,mode);const AS=[["한 면도 칠해지지 않은",c[0]],["한 면만 칠해진",c[1]],["두 면만 칠해진",c[2]],["세 면이 칠해진",c[3]],["두 면 이상 칠해진",c[2]+c[3]],["적어도 한 면이 칠해진",c[1]+c[2]+c[3]]];const ai=R(0,5);const [an,av]=AS[ai];if(av<=0)return null;
+  const mt={6:"겉면 전체에 색을 칠한 뒤",5:"밑면을 제외한 다섯 면에 색을 칠한 뒤",4:"옆면 네 개에만 색을 칠한 뒤(윗면과 밑면은 칠하지 않는다)"}[mode];
+  const x=num(`그림과 같이 한 모서리의 길이가 ${n} cm인 정육면체의 ${mt} 한 모서리의 길이가 1 cm인 작은 정육면체 ${n**3}개로 똑같이 잘랐다. ${an} 작은 정육면체는 몇 개인지 구하시오.`,[Qi(av)],`작은 정육면체를 칠해진 면의 개수로 나누면 세 면 ${c[3]}개, 두 면 ${c[2]}개, 한 면 ${c[1]}개, 칠해지지 않은 것 ${c[0]}개이다(합 ${n**3}개). 따라서 ${an} 것은 ${av}개이다.`,{kind:"paintcube",n,mode,ai,ans:av});x.fig=_paintFig24(n,mode);return x}),
+ /* 조건으로 정다면체 찾기 (오일러의 공식) */
+ _nn(()=>{const RL=[["모서리의 개수가 꼭짓점의 개수보다 {k}개 많은",r=>r.E-r.V],["모서리의 개수가 면의 개수보다 {k}개 많은",r=>r.E-r.F],["면의 개수와 꼭짓점의 개수의 합이 {k}인",r=>r.F+r.V],["모서리의 개수와 면의 개수의 합이 {k}인",r=>r.E+r.F],["모서리의 개수와 꼭짓점의 개수의 합이 {k}인",r=>r.E+r.V],["꼭짓점의 개수가 면의 개수보다 {k}개 많은",r=>r.V-r.F],["면의 개수가 꼭짓점의 개수보다 {k}개 많은",r=>r.F-r.V]];
+  const r=pick(RPD),ri=R(0,RL.length-1),[t,f]=RL[ri];const k=f(r);if(k<=0)return null;const useSh=R(0,1);if(RPD.filter(z=>f(z)===k&&(!useSh||z.sh===r.sh)).length!==1)return null;
+  const AS=[["면의 개수",r.F],["모서리의 개수",r.E],["꼭짓점의 개수",r.V],["한 꼭짓점에 모인 면의 개수",r.p]];const ai=R(0,3);const [an,av]=AS[ai];
+  return num(`${useSh?`면의 모양이 ${r.sh}이고 `:""}${t.replace("{k}",k)} 정다면체가 있다. 이 정다면체의 ${an}를 구하시오.`,[Qi(av)],`정다면체 5가지(면, 모서리, 꼭짓점의 개수) 중 조건을 만족하는 것은 ${r.n}(면 ${r.F}개, 모서리 ${r.E}개, 꼭짓점 ${r.V}개) 하나뿐이다. 따라서 ${an}는 ${av}이다.`,{kind:"rpclue",ri,k,useSh,sh:r.sh,ai,ans:av})}),
+ /* 각의 크기 */
+ _nn(()=>{const r=pick(RPD),q=_q24[r.sh],ang=180*(q-2)/q,m=R(0,3);let qs,v,ex;
+  if(m===0){v=r.p*ang;qs=`${r.n}의 한 꼭짓점에 모인 모든 각의 크기의 합은 몇 도인지 구하시오.`;ex=`${r.sh}의 한 내각은 ${ang}°이고 한 꼭짓점에 면이 ${r.p}개 모이므로 ${r.p} × ${ang}° = ${v}°이다.`}
+  else if(m===1){v=360-r.p*ang;qs=`${r.n}의 한 꼭짓점에 모인 모든 각의 크기의 합은 360°보다 몇 도 작은지 구하시오.`;ex=`한 꼭짓점에 모인 각의 합은 ${r.p} × ${ang}° = ${r.p*ang}°이므로 360° − ${r.p*ang}° = ${v}°이다.`}
+  else if(m===2){v=r.F*180*(q-2);qs=`${r.n}의 모든 면의 내각의 크기를 모두 더하면 몇 도인지 구하시오.`;ex=`${r.sh}의 내각의 합은 ${180*(q-2)}°이고 면이 ${r.F}개이므로 ${r.F} × ${180*(q-2)}° = ${v}°이다.`}
+  else{v=r.V*(360-r.p*ang);qs=`${r.n}의 각 꼭짓점마다 360°에서 그 꼭짓점에 모인 각의 크기의 합을 뺀 값을 구하여 모든 꼭짓점에 대해 더하면 몇 도인지 구하시오.`;ex=`한 꼭짓점에서 360° − ${r.p*ang}° = ${360-r.p*ang}°이고 꼭짓점이 ${r.V}개이므로 ${r.V} × ${360-r.p*ang}° = ${v}°이다.`}
+  return num(qs,[Qi(v)],ex,{kind:"angsum",nm:r.n,m,ans:v})}),
+ /* 옳은 것 / 옳지 않은 것 고르기 */
+ _nn(()=>{const want=R(0,1);const rt=[],wr=[],seen=new Set(),rec={};for(let i=0;i<400&&(rt.length<1||wr.length<4);i++){const s=_stm24();if(seen.has(s.s))continue;seen.add(s.s);rec[s.s]=s;if(s.v===!!want){if(!rt.length)rt.push(s.s)}else if(wr.length<4)wr.push(s.s)}
+  if(rt.length<1||wr.length<4)return null;return mcFrom(`다음 중 정다면체에 대한 설명으로 ${want?"옳은":"옳지 않은"} 것은?`,rt[0],wr,`${rec[rt[0]].why} 따라서 "${rt[0]}"는 ${want?"옳다":"옳지 않다"}.`,{kind:"rpstmt",want,rec})}),
+ /* 모서리 길이의 합 */
+ _nn(()=>{const [a,b]=sh(RPD).slice(0,2);if(a.E===b.E)return null;const m=R(0,1);
+  if(m===0){const x=R(2,12);return num(`${a.n}와 ${b.n}의 모든 모서리의 길이의 합이 같다. ${a.n}의 한 모서리의 길이가 ${x} cm일 때, ${b.n}의 한 모서리의 길이는 몇 cm인지 구하시오.`,[Q(x*a.E,b.E)],`${a.n}의 모서리는 ${a.E}개이므로 모든 모서리의 길이의 합은 ${a.E} × ${x} = ${a.E*x}(cm)이다. ${b.n}의 모서리는 ${b.E}개이므로 한 모서리의 길이는 ${a.E*x} ÷ ${b.E} = ${_fr24(a.E*x,b.E)}(cm)이다.`,{kind:"edgesum",m,a:a.n,b:b.n,x})}
+  const t=R(1,6),L=t*(a.E+b.E);return num(`길이가 ${L} cm인 철사를 남김없이 모두 사용하여 한 모서리의 길이가 같은 ${a.n}와 ${b.n}의 뼈대를 하나씩 만들었다. 한 모서리의 길이는 몇 cm인지 구하시오. (단, 철사를 겹치거나 이은 부분은 생각하지 않는다)`,[Qi(t)],`모서리는 ${a.n} ${a.E}개, ${b.n} ${b.E}개로 모두 ${a.E+b.E}개이므로 한 모서리의 길이는 ${L} ÷ ${a.E+b.E} = ${t}(cm)이다.`,{kind:"edgesum",m,a:a.n,b:b.n,L})})
 );
 
 for(const G of[GC,GD,GE,GF,GH,GI,GJ,GK,GL,GM,GN,GO,GP,GQ,GR,GS,GT,GU,GW,GX,GY,GZ1,GZ2,GZ3,GZ4,G27,G28,G29,G30,G31,G32,G33,G34,G35,G36,G38])for(const l in G)G[l]=G[l].map(g=>()=>{for(let i=0;i<2000;i++){const x=g();if(x)return x}throw new Error("gen")});
