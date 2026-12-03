@@ -3,86 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>중1 수학 문제 생성기</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap">
+<title>OPEN.EUCLID · 중1 수학 문제 생성기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-:root{--bg:#eef1f6;--paper:#fff;--ink:#1d2433;--muted:#5b6478;--line:#d5dae5;--pen:#2c4fd6;--pen-ink:#fff;--mark:#c0392b;--ok:#1f7a4d;--tint:#e8edff;color-scheme:light;
+:root{--bg:#f5f6fb;--paper:#fff;--ink:#1a1d2e;--muted:#767b92;--line:#eceef5;--line2:#d8dbea;--pen:#5960dc;--pen-soft:#a3a8f3;--pen-ink:#fff;--mark:#e5484d;--ok:#13996a;--warn:#d97706;--tint:#eff0fe;--hover:#f7f8fc;--hero:linear-gradient(115deg,#eceefe 0%,#f2effe 55%,#eef3fe 100%);--shadow:0 1px 3px rgba(70,80,150,.04),0 10px 30px rgba(70,80,150,.07);--r:24px;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--paper:#1b202b;--ink:#e8ebf2;--muted:#9aa3b5;--line:#313849;--pen:#7c9cff;--pen-ink:#10142a;--mark:#ff7b6b;--ok:#5fd39a;--tint:#252d4a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12151c;--paper:#1b202b;--ink:#e8ebf2;--muted:#9aa3b5;--line:#313849;--pen:#7c9cff;--pen-ink:#10142a;--mark:#ff7b6b;--ok:#5fd39a;--tint:#252d4a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12131b;--paper:#1b1d29;--ink:#eceef7;--muted:#9a9fb6;--line:#292c3c;--line2:#393d52;--pen:#9ea4f7;--pen-soft:#6c73d6;--pen-ink:#14162a;--mark:#ff7b7b;--ok:#4fd6a0;--warn:#fbbf24;--tint:#252949;--hover:#21243a;--hero:linear-gradient(115deg,#22264a 0%,#272347 55%,#1f2846 100%);--shadow:0 1px 3px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12131b;--paper:#1b1d29;--ink:#eceef7;--muted:#9a9fb6;--line:#292c3c;--line2:#393d52;--pen:#9ea4f7;--pen-soft:#6c73d6;--pen-ink:#14162a;--mark:#ff7b7b;--ok:#4fd6a0;--warn:#fbbf24;--tint:#252949;--hover:#21243a;--hero:linear-gradient(115deg,#22264a 0%,#272347 55%,#1f2846 100%);--shadow:0 1px 3px rgba(0,0,0,.35);color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif KR",Georgia,"Apple SD Gothic Neo","Malgun Gothic",serif;line-height:1.7}
-main{max-width:640px;margin:0 auto;padding:16px}
-.ctl{display:grid;gap:12px;margin-bottom:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.65;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+/* 로고 */
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 4px 18px}
+.logo{margin:0;font-size:1.6rem;font-weight:800;letter-spacing:-.035em;line-height:1;color:var(--ink);position:relative;padding-right:14px}
+.logo span{color:var(--pen-soft)}
+.logo i{position:absolute;right:0;top:-2px;width:8px;height:8px;border-radius:50%;background:var(--pen-soft)}
+/* 인사 카드 */
+.hero{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 22px;padding:22px 24px;background:var(--hero);border-radius:var(--r);box-shadow:var(--shadow)}
+.hk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 6px;font-size:.88rem;color:var(--muted)}
+.pill{padding:3px 12px;border-radius:999px;background:var(--paper);color:var(--pen);font-weight:600}
+.ht{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.03em;line-height:1.35}
+.hi{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:var(--paper);color:var(--pen);box-shadow:var(--shadow)}
+.hi svg{width:26px;height:26px}
+.stu .hero{display:none}
+/* 설정 카드 */
+.ctl{display:grid;gap:14px;margin-bottom:22px;padding:22px;background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow)}
+.ch{display:flex;align-items:center;gap:10px;margin:0;font-size:1.1rem;font-weight:800;letter-spacing:-.02em}
+.ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--tint);color:var(--pen)}
+.ic svg{width:20px;height:20px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row select{flex:1 1 150px;min-width:0}
-.cnts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.cnts label{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--pen)}
-.cnts input{width:64px;padding:8px;border:1.5px solid var(--pen);border-radius:10px;font:inherit;text-align:center;background:transparent;color:inherit}
-.ctot{color:var(--pen);font-weight:600}
-.seg{display:flex;border:1.5px solid var(--pen);border-radius:10px;overflow:hidden}
+.cnts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cnts label{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;background:var(--tint);border-radius:14px;font-weight:700;color:var(--pen)}
+.cnts input{width:50px;padding:6px 4px;border:1.5px solid transparent;border-radius:10px;font:inherit;font-weight:600;text-align:center;background:var(--paper);color:var(--ink)}
+.cnts input:focus{border-color:var(--pen);outline:none}
+.ctot{margin-left:2px;color:var(--muted);font-weight:600;font-size:.92rem}
+.seg{display:flex;border:1px solid var(--pen);border-radius:12px;overflow:hidden}
 .seg label{padding:8px 18px;cursor:pointer;color:var(--pen);font-weight:600}
 .seg input{position:absolute;opacity:0}
 .seg label:has(input:checked){background:var(--pen);color:var(--pen-ink)}
 .seg label:has(input:focus-visible){outline:3px solid var(--mark);outline-offset:-3px}
-select,button{font:inherit;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
-button{cursor:pointer;font-weight:600}
-button.main{background:var(--pen);color:var(--pen-ink);border-color:var(--pen)}
-button:focus-visible,select:focus-visible,.in:focus-visible,.opt input:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-fieldset{margin:0;padding:8px 10px 10px;border:1.5px solid var(--line);border-radius:10px;display:grid;gap:6px;max-height:48vh;overflow:auto}
-.grp{display:grid;gap:4px}
-.grp .grp{margin-left:14px}
+select,button{font:inherit;padding:11px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--paper);color:var(--ink)}
+select{font-weight:600;background:var(--hover);border-color:var(--line)}
+button{cursor:pointer;font-weight:600;transition:background .15s,border-color .15s,transform .1s}
+button:hover{background:var(--hover);border-color:var(--pen-soft)}
+button:active{transform:scale(.98)}
+button.main{background:var(--pen);color:var(--pen-ink);border-color:var(--pen);font-weight:700;box-shadow:0 6px 16px rgba(89,96,220,.25)}
+button.main:hover{filter:brightness(1.07);background:var(--pen)}
+button:disabled{opacity:.5;cursor:default}
+.ctl .row:last-child button{flex:1 1 auto}
+.ctl .row:last-child button.main{flex-basis:100%}
+button:focus-visible,select:focus-visible,.in:focus-visible,.opt input:focus-visible{outline:3px solid var(--pen-soft);outline-offset:2px}
+fieldset{margin:0;padding:6px 8px 8px;border:1px solid var(--line);border-radius:18px;display:grid;gap:2px;max-height:46vh;overflow:auto}
+.grp{display:grid;gap:2px}
+.grp .grp{margin-left:18px}
 .grp>label b{font-weight:700}
-legend{padding:0 6px;font-size:.9rem;color:var(--muted)}
-.sheet{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:20px 18px}
-.sheet h1{font-size:1.15rem;margin:0 0 2px}
-.sheet .sub{color:var(--muted);font-size:.9rem;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
-#res{font-weight:700;font-size:1.1rem;margin:0 0 10px;color:var(--pen)}
+legend{padding:0 6px;font-size:.86rem;color:var(--muted)}
+#units .opt{border:0;padding:6px 10px;border-radius:10px}
+#units .opt:hover{background:var(--hover)}
+#units .opt:has(input:checked){background:var(--tint);color:var(--pen)}
+#units>.grp{padding:4px 0;border-bottom:1px solid var(--line)}
+#units>.grp:last-child{border-bottom:0}
+/* 문제지 */
+.sheet{background:var(--paper);border-radius:var(--r);padding:30px 30px 18px;box-shadow:var(--shadow);min-width:0}
+.sheet h1{font-size:1.3rem;font-weight:800;margin:0 0 2px;letter-spacing:-.03em}
+.sheet .sub{color:var(--muted);font-size:.9rem;margin:0 0 6px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+#res{display:inline-block;font-weight:700;font-size:1.05rem;margin:14px 0 4px;padding:6px 14px;border-radius:999px;background:var(--tint);color:var(--pen)}
 #res:empty{display:none}
-ol{margin:0;padding-left:1.6em}
-li{padding:12px 0;border-bottom:1px dashed var(--line)}
+ol{margin:0;padding-left:1.8em}
+li{padding:20px 0;border-bottom:1px solid var(--line)}
+li::marker{font-weight:800;color:var(--pen)}
 li:last-child{border-bottom:0}
-li.ok::marker{color:var(--ok);font-weight:700}
-li.ng::marker{color:var(--mark);font-weight:700}
-.q{white-space:pre-line;font-weight:600;margin-bottom:6px}
-.fig{margin:6px 0 10px;overflow-x:auto;color:inherit}.fig svg{display:block}
-.opts{display:grid;gap:4px}
-.opt{display:flex;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+li.ok::marker{color:var(--ok)}
+li.ng::marker{color:var(--mark)}
+.q{white-space:pre-line;font-weight:600;margin-bottom:12px}
+.fig{margin:6px 0 12px;overflow-x:auto;color:inherit}.fig svg{display:block}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:background .15s,border-color .15s}
+.opt:hover{border-color:var(--pen-soft);background:var(--hover)}
 .opt:has(input:checked){background:var(--tint);border-color:var(--pen)}
-.opt.off{opacity:.55;cursor:not-allowed}
+.opt.off{opacity:.5;cursor:not-allowed}
 .opt.right{border-color:var(--ok);background:transparent;box-shadow:inset 0 0 0 1.5px var(--ok)}
 .opt.wrong{border-color:var(--mark);box-shadow:inset 0 0 0 1.5px var(--mark)}
-.opt input{accent-color:var(--pen)}
-.in{font:inherit;width:100%;padding:8px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
-.ans{display:none;margin-top:6px;color:var(--mark);font-size:.95rem}
+.opt input{accent-color:var(--pen);margin:0}
+.in{font:inherit;width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--paper);color:var(--ink)}
+.in:focus{border-color:var(--pen)}
+.ans{display:none;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--hover);color:var(--mark);font-size:.95rem}
 .ans b{font-weight:700}
-.ans small{display:block;color:var(--muted)}
+.ans small{display:block;color:var(--muted);margin-top:2px;font-size:.88rem}
 li.ok .ans b{color:var(--ok)}
 .show .ans{display:block}
-.empty{color:var(--muted)}
+.empty{color:var(--muted);list-style:none;margin-left:-1.8em;padding:40px 0;text-align:center}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em;font-size:.95em}
 .fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em}
 .fr>span:last-child{padding:0 .25em}
-.share{display:flex;gap:14px;align-items:flex-start;padding:12px;margin:0 0 14px;border:1px dashed var(--line);border-radius:6px}
+.share{display:flex;gap:16px;align-items:flex-start;padding:16px;margin:0 0 20px;background:var(--hero);border-radius:20px}
 .share[hidden]{display:none}
-.share svg{width:132px;height:132px;flex:none;background:#fff;border-radius:4px}
+.share svg{width:132px;height:132px;flex:none;background:#fff;border-radius:12px;padding:6px}
 .share .t{display:grid;gap:6px;font-size:.88rem;min-width:0}
-.share .t b{font-size:.95rem}
-.share input{font:inherit;width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+.share .t b{font-size:.98rem;font-weight:700}
+.share input{font:inherit;width:100%;box-sizing:border-box;padding:7px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--paper);color:var(--ink)}
 .share .lk{color:var(--muted);word-break:break-all;font-size:.78rem}
-.stuBar{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.share button{padding:7px 16px;border-radius:10px}
+.stuBar{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
 .stu .stuBar{display:flex}.stu .ctl,.stu #share{display:none}
-.stuBar input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-width:0;flex:1 1 140px}
-#sres{display:none;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:.92rem;white-space:pre-wrap}
+.stuBar input{font:inherit;padding:11px 14px;border:1px solid var(--line2);border-radius:14px;background:var(--paper);color:var(--ink);min-width:0;flex:1 1 140px}
+#sres{display:none;margin:0 0 16px;padding:14px 16px;border-radius:16px;background:var(--tint);font-size:.92rem;white-space:pre-wrap}
 #sres.on{display:block}
+/* 가로(넓은 화면): 왼쪽 설정, 오른쪽 문제지 */
+@media (min-width:980px){
+main{max-width:1200px;padding:28px 28px 64px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:0 24px;align-items:start}
+.top,.hero{grid-column:1/-1}
+.ctl{position:sticky;top:20px;margin:0}
+.ctl fieldset{max-height:calc(100vh - 420px);min-height:180px}
+.stu main{max-width:860px;grid-template-columns:minmax(0,1fr)}
+.sheet{padding:34px 40px 22px}
+}
+@media (max-width:560px){main{padding:14px 12px 40px}.logo{font-size:1.35rem}.hero{padding:18px}.ht{font-size:1.15rem}.hi{width:48px;height:48px;border-radius:16px}.ctl{padding:16px}.sheet{padding:22px 16px 10px}.share{flex-direction:column;align-items:center}.share .t{width:100%}}
 @media print{.stuBar{display:none!important}}
-@media print{:root{--bg:#fff;--paper:#fff;--ink:#000;--line:#999;--muted:#444;--mark:#000;--ok:#000}.ctl{display:none}.sheet{border:0;padding:0}main{padding:0}.in{border-bottom:1.5px solid #000;border-radius:0}}
+@media print{:root{--bg:#fff;--paper:#fff;--ink:#000;--line:#999;--muted:#444;--mark:#000;--ok:#000;--pen:#000;--hover:#fff;--shadow:none}main{display:block;padding:0;max-width:none}.top,.hero,.ctl{display:none}.sheet{padding:0;box-shadow:none}#res{background:none;padding:0}.in{border:0;border-bottom:1.5px solid #000;border-radius:0}}
 </style>
 </head>
 <body>
 <main>
+<header class="top"><p class="logo" aria-label="OPEN.EUCLID">OPEN<span>.</span>EUCLID<i></i></p></header>
+<section class="hero">
+  <div><p class="hk"><span class="pill">오늘의 연습</span><span>중1 수학 · 하·중·상 난이도</span></p>
+  <p class="ht">나만의 문제지를 만들어 볼까요? ✏️</p></div>
+  <div class="hi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></div>
+</section>
 <div class="ctl">
+  <p class="ch"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span>문제 설정</p>
   <div class="row">
     <select id="gt" aria-label="학년과 학기">
       <option value="중1-1">중1-1</option>
@@ -4336,7 +4388,7 @@ function grade(){
 }
 $("sub").onclick=grade;$("sub2").onclick=grade;
 function stuResult(s,bad){
-  const nm=$("sname").value.trim(),t=`${nm?nm+" · ":""}${s}/${cur.length}문제 (${Math.round(s/cur.length*100)}점)\n틀린 번호: ${bad.length?bad.join(", ")+"번":"없음"}\n단원: ${cfg.ids.map(i=>UNAME[i]).join(", ")} · 난이도 ${cfg.lv}`;
+  const nm=$("sname").value.trim(),t=`${nm?nm+" · ":""}${s}/${cur.length}문제 (${Math.round(s/cur.length*100)}점)\n틀린 번호: ${bad.length?bad.join(", ")+"번":"없음"}\n단원: ${cfg.ids.map(i=>UNAME[i]).join(", ")} · 난이도 ${["하","중","상"].map((l,i)=>cfg.cn[i]?l+" "+cfg.cn[i]:"").filter(Boolean).join(", ")}`;
   $("sres").textContent=t+"\n";const b=document.createElement("button");b.textContent="결과 복사";b.type="button";
   b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent="복사됨"}catch(e){b.textContent="직접 선택해 복사하세요"}};
   $("sres").appendChild(b);$("sres").classList.add("on")}
