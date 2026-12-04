@@ -5286,6 +5286,77 @@ GM27.중.push(
   `x대를 판다고 하면 ${base} + ${price} × ⟦${pct}|100⟧ × x ≥ ${goal}, 즉 ${base} + ${per}x ≥ ${goal}이다. 이를 풀면 x ≥ ${_n27(Q(goal-base,per))}이므로 ${n}대 이상 팔아야 한다.`,{kind:"y28_pay",ck28:{base,price,pct,goal}})})
 );
 
+/* ───── add29: 중2-1 유리수와 순환소수 추가 15유형 (2026-12-04, 자료 분류에서 사이트에 없던 것) ─────
+   add25 뒤에 빌드(GM21에 push). 검산용 o.ck29 → tools/r29.js */
+const _pk29=(...a)=>pick(a);
+/* 순환마디 있는 소수 하나: {I,N,P} (P가 전부 9거나 같은 숫자 반복(길이2)인 것은 피함) */
+const _rd29=(imax=0,nmax=0,pmax=2)=>{for(;;){const I=R(0,imax),N=R(0,nmax)?String(R(0,9)):"",p=R(1,pmax);let P="";for(let i=0;i<p;i++)P+=R(0,9);
+ if(/^9+$/.test(P)||/^0+$/.test(P)||(p===2&&P[0]===P[1]))continue;if(N&&N===P.slice(-1))continue;return{I,N,P,s:_rs25({I,N,P}),q:_rv25(I,N,P)}}};
+
+/* 1. 곱해서 유한소수 (하) */
+GM21.하.push(_nn(()=>{const bad=pick([3,7,9,11,13,21]),two=2**R(0,3),five=5**R(0,2),d=bad*two*five,n=R(1,bad*3);if(d>600||d<12)return null;const q=Q(n,d);let rest=q[1];while(rest%2===0)rest/=2;while(rest%5===0)rest/=5;if(rest===1)return null;
+ const big=R(0,1);let a=0;if(big){for(let k=99;k>=10;k--)if(_fin25(n*k,d)){a=k;break}}else a=rest;if(!a)return null;
+ return num(`분수 ⟦${n}|${d}⟧에 ${big?"두 자리의 자연수":"자연수"} a를 곱하여 유한소수로 나타낼 수 있게 하려고 한다. ${big?"가장 큰":"가장 작은"} a의 값을 구하시오.`,[Qi(a)],`⟦${n}|${d}⟧ = ${_fr25(q)}이고 분모 ${q[1]} = ${_fac25(_pf25(q[1]))}이다. 유한소수가 되려면 a는 ${rest}의 배수이어야 하므로 구하는 값은 ${a}이다.`,{kind:"r29_mulone",ck29:{n,d,big}})}));
+/* 2. 유리수 가려내기 (하) */
+GM21.하.push(_nn(()=>{const want=R(0,1);/* 1: 유리수가 아닌 것, 0: 유리수인 것 */
+ const rat=()=>_pk29(()=>`⟦${R(1,9)*(R(0,1)?-1:1)}|${R(2,12)}⟧`.replace("⟦-","−⟦"),()=>_rd29(5,1).s,()=>String(R(0,9)*-1||"0").replace("-","−"),()=>`${R(0,9)}.${R(0,9)}${R(1,9)}`)();
+ const irr=()=>_pk29(()=>"π",()=>`${R(1,5)}π`,()=>`π + ${R(1,9)}`,()=>`0.${"1010010001"}…`,()=>`0.${"2022022202222"}…`,()=>`0.${"123456789101112"}…`,()=>`${R(1,6)}.${"3030030003"}…`)();
+ const one=want?irr:rat,other=want?rat:irr;const right=one();const W=[];for(let t=0;t<60&&W.length<4;t++){const w=other();if(!W.includes(w))W.push(w)}if(W.length<4)return null;
+ return mcFrom(`다음 중 ${want?"유리수가 아닌 것":"유리수인 것"}은?`,right,W,`유한소수와 순환소수는 분수로 나타낼 수 있으므로 유리수이다. π나 순환하지 않는 무한소수는 유리수가 아니다. 따라서 답은 ${right}이다.`,{kind:"r29_rational",ck29:{want}})}));
+/* 3. 순환소수의 사칙계산·역수 (하) */
+GM21.하.push(_nn(()=>{const t=R(0,2),a=_rd29(1,0,1),b=_rd29(0,0,1);if(t===2){const x=_rd29(2,1,1);const inv=qdiv(Qi(1),x.q);
+  return num(`순환소수 ${x.s}의 역수를 기약분수로 나타내시오.`,[inv],`${x.s} = ${_fr25(x.q)}이므로 역수는 ${_fr25(inv)}이다.`,{kind:"r29_arith",sub:"역수",ck29:{t,x:[x.I,x.N,x.P]}})}
+ const v=t===0?qadd(a.q,b.q):qmul(a.q,b.q);
+ return num(`${a.s} ${t===0?"+":"×"} ${b.s}을 계산하여 기약분수로 나타내시오.`,[v],`${a.s} = ${_fr25(a.q)}, ${b.s} = ${_fr25(b.q)}이므로 계산하면 ${_fr25(v)}이다.`,{kind:"r29_arith",sub:t?"곱셈":"덧셈",ck29:{t,a:[a.I,a.N,a.P],b:[b.I,b.N,b.P]}})}));
+/* 4. 순환소수가 든 일차방정식 (하) */
+GM21.하.push(_nn(()=>{const a=_rd29(1,0,1),b=_rd29(0,0,1),c=_rd29(3,0,1);if(qv(a.q)===qv(b.q))return null;const t=R(0,1);
+ const x=t?qdiv(c.q,a.q):qdiv(qsub(c.q,b.q),a.q);if(x[1]>99||x[0]<=0)return null;
+ const eqn=t?`${a.s}x = ${c.s}`:`${a.s}x + ${b.s} = ${c.s}`;
+ return num(`일차방정식 ${eqn}의 해를 구하시오.`,[x],`순환소수를 분수로 고치면 ${_fr25(a.q)}x${t?"":` + ${_fr25(b.q)}`} = ${_fr25(c.q)}이다. 이를 풀면 x = ${_fr25(x)}이다.`,{kind:"r29_eq",ck29:{t,a:[a.I,a.N,a.P],b:[b.I,b.N,b.P],c:[c.I,c.N,c.P]}})}));
+/* 5. 분수의 순환마디 (하) */
+GM21.하.push(_nn(()=>{const d=pick([7,11,13,27,33,37,41,12,15,18,22,24,45,55]),n=R(1,d-1);if(gcdI(n,d)!==1)return null;const o=_dec25(n,d);if(!o.P||o.P.length>6)return null;const P=o.P;
+ const W=[];const add=w=>{if(w&&w!==P&&!W.includes(w)&&w[0]!=="")W.push(w)};add((o.N+P).slice(0,P.length+o.N.length));add(P.slice(1)+P[0]);add(P+P[0]);add(o.N+P.slice(0,Math.max(1,P.length-1)));add(P.slice(-1)+P.slice(0,-1));add(P.slice(0,-1)+((+P.slice(-1)+1)%10));add(P+P);add(String(+P+1));if(W.length<4)return null;
+ return mcFrom(`분수 ⟦${n}|${d}⟧을 소수로 나타낼 때, 순환마디는?`,P,W.slice(0,4),`${n} ÷ ${d} = ${_rs25(o)}…이므로 순환마디는 ${P}이다.`,{kind:"r29_period",ck29:{n,d}})}));
+/* 6. 분수로 고치는 과정 빈칸 (하) */
+GM21.하.push(_nn(()=>{const x=_rd29(3,1,2),n=x.N.length,p=x.P.length;const hi=10**(n+p),lo=10**n,A=hi-lo;const B=Math.round(qv(x.q)*A);
+ return num(`순환소수 x = ${x.s}을 분수로 나타내는 과정이다. (가)와 (나)에 알맞은 수의 합을 구하시오.\n${hi}x − ${lo===1?"":lo}x를 계산하면 (가)x = (나)이므로 x = ⟦(나)|(가)⟧`,[Qi(A+B)],
+ `${hi}x와 ${lo===1?"":lo}x는 소수점 아래 부분이 같으므로 빼면 ${A}x = ${B}이다. (가) = ${A}, (나) = ${B}이므로 합은 ${A+B}이다.`,{kind:"r29_blank",ck29:{x:[x.I,x.N,x.P],hi,lo}})}));
+/* 7. 10의 거듭제곱으로 유한소수 (하) */
+GM21.하.push(_nn(()=>{const a=R(1,4),b=R(0,3);if(a===b)return null;const d=2**a*5**b,n=pick([1,3,7,9,11]);if(d>500)return null;const k=Math.max(a,b),A=n*10**k/d;
+ return num(`분수 ⟦${n}|${d}⟧을 ⟦A|10ᵏ⟧ 꼴로 고쳐 유한소수로 나타내려고 한다. 자연수 A, k에 대하여 A + k의 값 중 가장 작은 값을 구하시오.`,[Qi(A+k)],`${d} = ${_fac25(_pf25(d))}이므로 분모, 분자에 알맞은 수를 곱해 10의 거듭제곱으로 만든다. 가장 작은 k = ${k}, A = ${A}이므로 A + k = ${A+k}이다.`,{kind:"r29_pow10",ck29:{n,d}})}));
+/* 8. 순환소수에 대한 설명 (하) */
+GM21.하.push(_nn(()=>{const x=_rd29(3,1,2);if(!x.N)return null;const p=x.P.length,n=x.N.length;
+ const plain=`${x.I}.${x.N}${x.P}${x.P}${x.P}…`,wr=_rs25({I:x.I,N:"",P:x.N+x.P});
+ const T=[`순환마디는 ${x.P}이다.`,`${x.s}로 나타낼 수 있다.`,`분수로 나타낼 수 있으므로 유리수이다.`,`x = ${plain}라 하면 ${10**(n+p)}x − ${10**n}x는 정수이다.`,`무한소수이다.`,`${x.I}.${x.N}${x.P}보다 크다.`];
+ const F=[`순환마디는 ${x.N+x.P}이다.`,`${wr}로 나타낼 수 있다.`,`순환하는 무한소수이므로 유리수가 아니다.`,`x = ${plain}라 하면 ${10**(n+p)}x − x는 정수이다.`,`유한소수이다.`,`${x.I}.${x.N}${x.P}보다 작다.`];
+ const bi=R(0,5);const right=F[bi];const W=sh(T.filter((_,i)=>i!==bi)).slice(0,4);
+ return mcFrom(`순환소수 ${plain}에 대한 설명으로 옳지 않은 것은?`,right,W,`순환마디는 ${x.P}이고 ${x.s}로 나타낸다. 순환소수는 분수로 나타낼 수 있는 유리수이다. 옳지 않은 것은 "${right}"이다.`,{kind:"r29_desc",ck29:{x:[x.I,x.N,x.P]}})}));
+/* 9. 두 수 사이의 정수 (하) */
+GM21.하.push(_nn(()=>{const a=_rd29(5,0,1),d=pick([3,4,6,7,8]),n=R(d*(a.I+3),d*(a.I+12));const hi=Q(n,d);let c=0;for(let k=-5;k<60;k++)if(k>qv(a.q)&&k<n/d)c++;if(c<2||n%d===0)return null;const le=R(0,1);if(le&&a.q[1]!==1){}
+ return num(`${a.s} < x < ⟦${n}|${d}⟧을 만족하는 정수 x의 개수를 구하시오.`,[Qi(c)],`${a.s} = ${_fr25(a.q)}이고 ⟦${n}|${d}⟧ = ${(n/d).toFixed(2)}…이므로 조건에 맞는 정수는 ${Math.floor(qv(a.q))+1}부터 ${Math.floor(n/d)}까지 ${c}개이다.`.replace(".00…",""),{kind:"r29_between",ck29:{a:[a.I,a.N,a.P],n,d}})}));
+/* 10. 거꾸로 분자 (하) */
+GM21.하.push(_nn(()=>{const d=pick([30,90,45,18,15,36,60,99,33]),a=R(2,d-1);const o=_dec25(a,d);if(!o.P||o.P.length>2||o.N.length>2)return null;const s=_rs25(o);
+ return num(`분수 ⟦a|${d}⟧를 소수로 나타내면 ${s}이다. 자연수 a의 값을 구하시오.`,[Qi(a)],`${s} = ${_fr25(Q(a,d))}${gcdI(a,d)>1?` = ⟦${a}|${d}⟧`:""}이므로 a = ${a}이다.`,{kind:"r29_back",ck29:{x:[o.I,o.N,o.P],d}})}));
+
+/* 11. 9가 순환하는 소수 (중) */
+GM21.중.push(_nn(()=>{const I=R(0,5),N=R(0,1)?String(R(0,8)):"";const s=_rs25({I,N,P:"9"});const val=N?(I*10+ +N+1)/10:I+1;const right=String(val);
+ const W=[String(+(val-(N?0.1:1)).toFixed(2)),String(+(val+(N?0.1:1)).toFixed(2)),String(+(val-(N?0.01:0.1)).toFixed(2)),`${I}.${N}9`,String(+(val-0.001).toFixed(3)),String(+(val+0.01).toFixed(2))].filter((w,i,a)=>w!==right&&a.indexOf(w)===i).slice(0,4);if(W.length<4)return null;
+ return mcFrom(`다음 중 순환소수 ${s}와 값이 같은 것은?`,right,W,`x = ${s}라 하고 10의 거듭제곱을 곱해 빼면 x = ${right}이다. 9가 순환하는 소수는 바로 앞자리에 1을 더한 유한소수와 같다.`,{kind:"r29_nine",ck29:{I,N}})}));
+/* 12. 순환소수를 잘못 곱함 (중) */
+GM21.중.push(_nn(()=>{const a=R(1,8),x=R(1,12)*(a%3===0?30:90)/gcdI(a,90);if(!Number.isInteger(x)||x<9||x>900)return null;const diff=Q(x*a,90);
+ const ds=_rs25(_dec25(diff[0],diff[1]));if(diff[1]!==1&&_dec25(diff[0],diff[1]).P.length>1)return null;
+ return num(`어떤 자연수에 0.${a}${_D25}를 곱해야 할 것을 잘못하여 0.${a}를 곱하였더니 바르게 계산한 값보다 ${ds}만큼 작아졌다. 어떤 자연수를 구하시오.`,[Qi(x)],`어떤 수를 x라 하면 ⟦${a}|9⟧x − ⟦${a}|10⟧x = ${_fr25(diff)}이다. ⟦${a}|90⟧x = ${_fr25(diff)}이므로 x = ${x}이다.`,{kind:"r29_wrongmul",ck29:{a,diff}})}));
+/* 13. 여러 조건의 분자 (중) */
+GM21.중.push(_nn(()=>{const bad=pick([3,7,9,11]),D=bad*2**R(1,3)*5**R(0,1),m=pick([2,3,4,5,6,13].filter(v=>v%bad));const ok=[];for(let x=10;x<100;x++)if(x%m===0&&_fin25(x,D))ok.push(x);if(ok.length<2||ok.length>9)return null;const k=R(0,2);
+ const ask=["가장 작은 값","가장 큰 값","개수"][k],ans=k===0?ok[0]:k===1?ok[ok.length-1]:ok.length;
+ return num(`분수 ⟦x|${D}⟧을 소수로 나타내면 유한소수가 되고, x는 ${m}의 배수인 두 자리의 자연수이다. 이러한 x의 ${ask}를 구하시오.`.replace("값를","값을"),[Qi(ans)],`${D} = ${_fac25(_pf25(D))}이므로 x는 분모의 2, 5 이외의 부분의 배수이면서 ${m}의 배수이다. 이런 두 자리 수는 ${ok.join(", ")}이므로 답은 ${ans}${k===2?"개":""}이다.`,{kind:"r29_cond",ck29:{D,m,k}})}));
+/* 14. 순환소수가 든 부등식 (중) */
+GM21.중.push(_nn(()=>{const a=_rd29(0,0,1),b=_rd29(1,0,1),c=_rd29(6,0,1);const lim=qdiv(qadd(c.q,b.q),a.q);let mx=0;for(let k=1;k<500;k++)if(qv(a.q)*k-qv(b.q)<qv(c.q)-1e-9)mx=k;if(mx<3||mx>40)return null;
+ return num(`부등식 ${a.s}x − ${b.s} < ${c.s}을 만족하는 자연수 x의 개수를 구하시오.`,[Qi(mx)],`순환소수를 분수로 고치면 ${_fr25(a.q)}x − ${_fr25(b.q)} < ${_fr25(c.q)}이다. 이를 풀면 x < ${_fr25(lim)}이므로 자연수는 ${mx}개이다.`,{kind:"r29_ineq",ck29:{a:[a.I,a.N,a.P],b:[b.I,b.N,b.P],c:[c.I,c.N,c.P]}})}));
+/* 15. 서로소 a, b (중) */
+GM21.중.push(_nn(()=>{const x=_rd29(2,1,1),y=_rd29(1,0,1);const r=qdiv(y.q,x.q);if(r[1]===1||r[0]===1||r[1]>200||r[0]>200)return null;const s=r[0]+r[1];
+ return num(`${x.s} × ⟦b|a⟧ = ${y.s}를 만족하는 서로소인 두 자연수 a, b에 대하여 a + b의 값을 구하시오.`,[Qi(s)],`${x.s} = ${_fr25(x.q)}, ${y.s} = ${_fr25(y.q)}이므로 ⟦b|a⟧ = ${_fr25(r)}이다. 따라서 a = ${r[1]}, b = ${r[0]}이고 a + b = ${s}이다.`,{kind:"r29_coprime",ck29:{x:[x.I,x.N,x.P],y:[y.I,y.N,y.P]}})}));
+
 for(const G of[GC,GD,GE,GF,GH,GI,GJ,GK,GL,GM,GN,GO,GP,GQ,GR,GS,GT,GU,GW,GX,GY,GZ1,GZ2,GZ3,GZ4,G27,G28,G29,G30,G31,G32,G33,G34,G35,G36,G38])for(const l in G)G[l]=G[l].map(g=>()=>{for(let i=0;i<2000;i++){const x=g();if(x)return x}throw new Error("gen")});
 /* 소단원별 문제 생성 */
 const U={
